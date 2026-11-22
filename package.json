@@ -1,7 +1,7 @@
 {
   "name": "ember-storefront",
   "version": "2.0.0",
-  "description": "Ember \u2014 production-grade fashion e-commerce on Next.js 16: server-priced cart, Stripe Checkout, Fit Passport size confidence, admin RBAC, SQLite/Postgres data layer.",
+  "description": "Ember — production-grade fashion e-commerce on Next.js 16: server-priced cart, Stripe Checkout, Fit Passport size confidence, admin RBAC, SQLite/Postgres data layer.",
   "private": true,
   "keywords": [
     "nextjs",
@@ -40,6 +40,7 @@
     "react": "19.2.3",
     "react-dom": "19.2.3",
     "react-medium-image-zoom": "^5.4.8",
+    "server-only": "^0.0.1",
     "shadcn": "^4.0.2",
     "sonner": "^2.0.7",
     "stripe": "^23.2.0",
