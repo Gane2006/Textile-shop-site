@@ -219,7 +219,7 @@ async function main() {
     { code: "WELCOME10", description: "10% off your first order", type: "percentage", value: 10, minOrderCents: 0, usageLimit: 0, usagePerCustomer: 1, applicableCategories: [], stackable: false, status: "active", expiresAt: new Date(now + 90 * day) },
     { code: "VIP20", description: "VIP members: 20% off orders over $150", type: "percentage", value: 20, minOrderCents: 15_000, usageLimit: 500, usagePerCustomer: 2, applicableCategories: [], stackable: false, status: "active", expiresAt: new Date(now + 180 * day) },
     { code: "CLOTHES15", description: "15% off apparel (men + women)", type: "percentage", value: 15, minOrderCents: 0, usageLimit: 0, usagePerCustomer: 0, applicableCategories: ["men", "women"], stackable: true, status: "active", expiresAt: new Date(now + 60 * day) },
-    { code: "FREESHIP", description: "Free shipping (orders over $25)", type: "fixed", value: 599, minOrderCents: 2_500, usageLimit: 1000, usagePerCustomer: 3, applicableCategories: [], stackable: true, status: "active", expiresAt: new Date(now + 30 * day) },
+    { code: "FREESHIP", description: "Free standard shipping (orders over $25)", type: "free_shipping", value: 0, minOrderCents: 2_500, usageLimit: 1000, usagePerCustomer: 3, applicableCategories: [], stackable: true, status: "active", expiresAt: new Date(now + 30 * day) },
     { code: "SUMMER25", description: "Expired seasonal code (kept for audit history)", type: "percentage", value: 25, minOrderCents: 0, usageLimit: 100, usagePerCustomer: 1, applicableCategories: [], stackable: false, status: "expired", expiresAt: new Date(now - 30 * day) },
   ]
   for (const d of discounts) {
@@ -233,24 +233,30 @@ async function main() {
     if (!APPAREL.has(p.subcategory ?? "")) continue
     const sizeVariants = p.variants.filter((v) => v.type === "size")
     for (const v of sizeVariants) {
-      const g = garmentFor(p, v.value)
+      const g = garmentFor(p, v.value) as {
+        garmentChest?: number; garmentLength?: number; garmentSleeve?: number
+        garmentInseam?: number; garmentRise?: number; garmentWaist?: number
+        garmentHip?: number; garmentShoulder?: number
+        stretchPct: number; fabricGsm: number; fitIntent: string
+        modelHeightCm?: number; modelSize?: string
+      }
       await prisma.garmentFitProfile.create({
         data: {
           productId: p.id,
           size: v.value,
-          garmentChest: (g as { garmentChest?: number }).garmentChest ?? null,
-          garmentLength: (g as { garmentLength?: number }).garmentLength ?? null,
-          garmentSleeve: (g as { garmentSleeve?: number }).garmentSleeve ?? null,
-          garmentInseam: (g as { garmentInseam?: number }).garmentInseam ?? null,
-          garmentRise: (g as { garmentRise?: number }).garmentRise ?? null,
-          garmentWaist: (g as { garmentWaist?: number }).garmentWaist ?? null,
-          garmentHip: (g as { garmentHip?: number }).garmentHip ?? null,
-          garmentShoulder: (g as { garmentShoulder?: number }).garmentShoulder ?? null,
+          garmentChest: g.garmentChest ?? null,
+          garmentLength: g.garmentLength ?? null,
+          garmentSleeve: g.garmentSleeve ?? null,
+          garmentInseam: g.garmentInseam ?? null,
+          garmentRise: g.garmentRise ?? null,
+          garmentWaist: g.garmentWaist ?? null,
+          garmentHip: g.garmentHip ?? null,
+          garmentShoulder: g.garmentShoulder ?? null,
           stretchPct: g.stretchPct,
           fabricGsm: g.fabricGsm,
           fitIntent: g.fitIntent,
-          modelHeightCm: g.modelHeightCm,
-          modelSize: g.modelSize,
+          modelHeightCm: g.modelHeightCm ?? null,
+          modelSize: g.modelSize ?? null,
         },
       })
       fitCount++

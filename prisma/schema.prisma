@@ -178,15 +178,13 @@ model Cart {
   id             String     @id @default(cuid())
   customerId     String?    @unique
   customer       Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
-  sessionId      String?    @unique // signed anonymous guest id
   currency       String     @default("USD")
-  discountCode   String?
+  discountCodes  Json     // string[]
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
   items          CartItem[]
   reservations   StockReservation[]
 
-  @@index([sessionId])
   @@index([customerId])
 }
 
@@ -201,7 +199,6 @@ model CartItem {
   selectedVariants Json // [{type,value}]
   createdAt        DateTime @default(now())
 
-  @@unique([cartId, productId, variantId])
   @@index([cartId])
 }
 
@@ -345,7 +342,7 @@ model Discount {
   id                   String               @id @default(cuid())
   code                 String               @unique // stored uppercase
   description          String               @default("")
-  type                 String // percentage | fixed
+  type                 String // percentage | fixed | free_shipping
   value                Int // percentage → 0..100, fixed → minor units (cents)
   minOrderCents        Int                  @default(0)
   usageLimit           Int                  @default(0) // 0 = unlimited (total)
@@ -509,4 +506,13 @@ model NotifyRequest {
   createdAt DateTime @default(now())
 
   @@unique([productId, email])
+}
+
+model SearchLog {
+  id        String   @id @default(cuid())
+  query     String
+  createdAt DateTime @default(now())
+
+  @@index([query])
+  @@index([createdAt])
 }
