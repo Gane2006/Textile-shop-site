@@ -1,0 +1,512 @@
+// Ember — production data model
+// Dev/test: SQLite (file). Production: point DATABASE_URL at Postgres and switch
+// the provider below to "postgresql" (see docs/ADR-001.md). All money is stored as
+// integer minor units (cents). No floats anywhere in the money path.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────
+// Catalog
+// ─────────────────────────────────────────────────────────────
+
+model Category {
+  id            String    @id @default(cuid())
+  name          String
+  slug          String    @unique
+  description   String    @default("")
+  image         String
+  sortOrder     Int       @default(0)
+  subcategories Json     
+  products      Product[]
+}
+
+model Product {
+  id               String              @id @default(cuid())
+  name             String
+  slug             String              @unique
+  description      String              @default("")
+  longDescription  String              @default("")
+  features         Json
+  brand            String
+  categoryId       String
+  category         Category            @relation(fields: [categoryId], references: [id])
+  subcategory      String?
+  tags             Json
+  status           String              @default("active") // active | draft | archived
+  priceCents       Int
+  salePriceCents   Int?
+  currency         String              @default("USD")
+  sku              String              @unique
+  stock            Int                 @default(0)
+  rating           Float               @default(0)
+  reviewCount      Int                 @default(0)
+  specs            Json // Record<string,string>
+  image            String
+  images           Json
+  createdAt        DateTime            @default(now())
+  updatedAt        DateTime            @updatedAt
+  variants         Variant[]
+  reviews          Review[]
+  questions        Question[]
+  bundleWith       Bundle[]            @relation("BundleSource")
+  bundleOf         Bundle[]            @relation("BundleCompanion")
+  cartItems        CartItem[]
+  orderItems       OrderItem[]
+  wishlistItems    WishlistItem[]
+  savedForLater    SavedForLaterItem[]
+  reservations     StockReservation[]
+  garmentFitProfiles GarmentFitProfile[]
+  notifyRequests   NotifyRequest[]
+
+  @@index([status])
+  @@index([categoryId])
+  @@index([brand])
+  @@index([createdAt])
+}
+
+model Variant {
+  id                   String              @id @default(cuid())
+  productId            String
+  product              Product             @relation(fields: [productId], references: [id], onDelete: Cascade)
+  name                 String
+  type                 String // "size" | "color"
+  value                String
+  stock                Int                 @default(0)
+  priceAdjustmentCents Int                 @default(0)
+  sku                  String              @unique
+
+  @@unique([productId, type, value])
+  @@index([productId])
+}
+
+model Bundle {
+  id          String  @id @default(cuid())
+  productId   String
+  product     Product @relation("BundleSource", fields: [productId], references: [id], onDelete: Cascade)
+  companionId String
+  companion   Product @relation("BundleCompanion", fields: [companionId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, companionId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Customers & auth
+// ─────────────────────────────────────────────────────────────
+
+model Customer {
+  id                 String              @id @default(cuid())
+  email              String              @unique
+  passwordHash       String? // null for OAuth-only accounts
+  name               String
+  phone              String?
+  role               String              @default("customer") // customer | staff | admin
+  emailVerifiedAt    DateTime?
+  mfaSecret          String?
+  mfaEnabled         Boolean             @default(false)
+  marketingOptIn     Boolean             @default(false)
+  fitGuaranteeOptIn  Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  addresses          Address[]
+  orders             Order[]
+  sessions           Session[]
+  cart               Cart?
+  wishlist           WishlistItem[]
+  savedForLater      SavedForLaterItem[]
+  reviews            Review[]
+  fitProfile         FitProfile?
+  redemptions        DiscountRedemption[]
+  returnRequests     ReturnRequest[]
+}
+
+model Address {
+  id         String   @id @default(cuid())
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  label      String   @default("Home")
+  name       String
+  street     String
+  city       String
+  state      String
+  zip        String
+  country    String   @default("US")
+  phone      String?
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@index([customerId])
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  tokenHash  String   @unique // sha256 of the bearer token; raw token never stored
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  ip         String?
+  userAgent  String?
+
+  @@index([customerId])
+  @@index([expiresAt])
+}
+
+model VerificationToken {
+  id         String    @id @default(cuid())
+  email      String
+  purpose    String // verify-email | reset-password
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  usedAt     DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([email, purpose])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Cart / wishlist / saved for later (guest = sessionId, user = customerId)
+// ─────────────────────────────────────────────────────────────
+
+model Cart {
+  id             String     @id @default(cuid())
+  customerId     String?    @unique
+  customer       Customer?  @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sessionId      String?    @unique // signed anonymous guest id
+  currency       String     @default("USD")
+  discountCode   String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  items          CartItem[]
+  reservations   StockReservation[]
+
+  @@index([sessionId])
+  @@index([customerId])
+}
+
+model CartItem {
+  id               String   @id @default(cuid())
+  cartId           String
+  cart             Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  productId        String
+  product          Product  @relation(fields: [productId], references: [id])
+  variantId        String?
+  quantity         Int
+  selectedVariants Json // [{type,value}]
+  createdAt        DateTime @default(now())
+
+  @@unique([cartId, productId, variantId])
+  @@index([cartId])
+}
+
+model WishlistItem {
+  id                 String   @id @default(cuid())
+  customerId         String?
+  customer           Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sessionId          String?
+  productId          String
+  product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  previousPriceCents Int?
+  addedAt            DateTime @default(now())
+
+  @@unique([customerId, productId])
+  @@index([sessionId])
+}
+
+model SavedForLaterItem {
+  id               String   @id @default(cuid())
+  customerId       String?
+  customer         Customer? @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  sessionId        String?
+  productId        String
+  product          Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  quantity         Int      @default(1)
+  selectedVariants Json
+  addedAt          DateTime @default(now())
+
+  @@unique([customerId, productId, sessionId])
+  @@index([sessionId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Inventory reservations (TTL, oversell protection)
+// ─────────────────────────────────────────────────────────────
+
+model StockReservation {
+  id        String   @id @default(cuid())
+  kind      String   @default("checkout") // checkout | exchange | manual
+  cartId    String?
+  cart      Cart?    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  orderId   String?
+  order     Order?   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId String?
+  quantity  Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([productId, variantId])
+  @@index([expiresAt])
+  @@index([orderId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Orders & returns
+// ─────────────────────────────────────────────────────────────
+
+model Order {
+  id                     String              @id @default(cuid())
+  orderNumber            String              @unique // EM-2026-000123
+  customerId             String?
+  customer               Customer?           @relation(fields: [customerId], references: [id])
+  email                  String
+  status                 String              @default("pending") // pending | processing | shipped | delivered | cancelled | refunded
+  paymentStatus          String              @default("pending") // pending | paid | failed | refunded | partially_refunded
+  currency               String              @default("USD")
+  subtotalCents          Int
+  discountCents          Int                 @default(0)
+  shippingCents          Int                 @default(0)
+  taxCents               Int                 @default(0)
+  totalCents             Int
+  discountCode           String?
+  shippingMethod         String              @default("standard")
+  shippingAddress        Json // snapshot
+  billingAddress         Json? // snapshot
+  trackingNumber         String?
+  notes                  Json // [{id,message,author,date}]
+  fitGuarantee           Boolean             @default(false)
+  stripeCheckoutSessionId String?            @unique
+  stripePaymentIntentId  String?
+  riskScore              String? // low | medium | high (fit risk)
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  items                  OrderItem[]
+  reservations           StockReservation[]
+  returnRequests         ReturnRequest[]
+
+  @@index([customerId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id               String   @id @default(cuid())
+  orderId          String
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId        String?
+  product          Product? @relation(fields: [productId], references: [id])
+  name             String
+  image            String
+  variantLabel     String   @default("")
+  quantity         Int
+  unitPriceCents   Int
+  fitProfileId     String? // garment fit profile used for this purchase (for outcome learning)
+
+  @@index([orderId])
+}
+
+model ReturnRequest {
+  id             String    @id @default(cuid())
+  rmaCode        String    @unique // RMA-XXXXXX
+  orderId        String
+  order          Order     @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  customerId     String?
+  customer       Customer? @relation(fields: [customerId], references: [id])
+  email          String
+  type           String    @default("return") // return | exchange
+  reason         String // doesnt-fit | wrong-item | damaged | changed-mind | quality | other
+  details        String    @default("")
+  items          Json // [{ name, quantity, reason, lineId?, exchangeToVariantId? }]
+  status         String    @default("requested") // requested | approved | in_transit | received | refunded | denied | completed
+  refundMethod   String    @default("original") // original | store_credit
+  refundCents    Int       @default(0)
+  exchangeVariantId String? // replacement size variant for exchanges
+  labelCarrier   String?
+  labelUrl       String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([orderId])
+  @@index([status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Discounts
+// ─────────────────────────────────────────────────────────────
+
+model Discount {
+  id                   String               @id @default(cuid())
+  code                 String               @unique // stored uppercase
+  description          String               @default("")
+  type                 String // percentage | fixed
+  value                Int // percentage → 0..100, fixed → minor units (cents)
+  minOrderCents        Int                  @default(0)
+  usageLimit           Int                  @default(0) // 0 = unlimited (total)
+  usageCount           Int                  @default(0)
+  usagePerCustomer     Int                  @default(0) // 0 = unlimited per customer
+  applicableCategories Json // category slugs; [] = all
+  stackable            Boolean              @default(false)
+  status               String               @default("active") // active | disabled | expired
+  expiresAt            DateTime?
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+  redemptions          DiscountRedemption[]
+}
+
+model DiscountRedemption {
+  id         String    @id @default(cuid())
+  discountId String
+  discount   Discount  @relation(fields: [discountId], references: [id], onDelete: Cascade)
+  orderId    String?
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id])
+  createdAt  DateTime  @default(now())
+
+  @@index([discountId])
+  @@index([customerId])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Reviews & Q&A
+// ─────────────────────────────────────────────────────────────
+
+model Review {
+  id               String    @id @default(cuid())
+  productId        String
+  product          Product   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customerId       String?
+  customer         Customer? @relation(fields: [customerId], references: [id])
+  author           String
+  rating           Int
+  title            String    @default("")
+  body             String
+  status           String    @default("pending") // pending | approved | rejected
+  verifiedPurchase Boolean   @default(false)
+  helpful          Int       @default(0)
+  createdAt        DateTime  @default(now())
+
+  @@index([productId, status])
+}
+
+model Question {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  author     String
+  question   String
+  answer     String?
+  status     String   @default("approved") // pending | approved | rejected
+  helpful    Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([productId, status])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Fit Passport
+// ─────────────────────────────────────────────────────────────
+
+model FitProfile {
+  id             String   @id @default(cuid())
+  customerId     String   @unique
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  preferredFit   String   @default("true-to-size") // slim | true-to-size | relaxed
+  unit           String   @default("cm") // cm | in
+  fitVector      Json // [chest, waist, hip, inseam, shoulder, height] normalized 0..1 — raw measurements are never persisted
+  consentAt      DateTime // explicit consent timestamp — GDPR Art. 7
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model GarmentFitProfile {
+  id             String   @id @default(cuid())
+  productId      String
+  product        Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size           String // XS | S | M | L | XL | 2XL | numeric shoe sizes are excluded from fit
+  garmentChest   Float?
+  garmentLength  Float?
+  garmentSleeve  Float?
+  garmentInseam  Float?
+  garmentRise    Float?
+  garmentWaist   Float?
+  garmentHip     Float?
+  garmentShoulder Float?
+  stretchPct     Float    @default(0) // 0–30 (fabric recovery)
+  fabricGsm      Int      @default(180)
+  fitIntent      String   @default("true-to-size") // slim | true-to-size | relaxed | oversized
+  modelHeightCm  Int?
+  modelSize      String?
+
+  @@unique([productId, size])
+  @@index([productId])
+}
+
+model FitOutcome {
+  id          String   @id @default(cuid())
+  orderId     String?
+  orderItemId String?
+  productId   String
+  size        String
+  result      String // kept | exchanged-up | exchanged-down | returned
+  createdAt   DateTime @default(now())
+
+  @@index([productId, size])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Platform: webhooks, email outbox, rate limits, misc
+// ─────────────────────────────────────────────────────────────
+
+model WebhookEvent {
+  id          String   @id @default(cuid())
+  eventId     String   @unique // Stripe event id — idempotency key
+  type        String
+  receivedAt  DateTime @default(now())
+  processedAt DateTime?
+  error       String?
+}
+
+model OutboxEmail {
+  id         String    @id @default(cuid())
+  to         String
+  subject    String
+  html       String
+  text       String
+  status     String    @default("queued") // queued | sent | failed
+  error      String?
+  createdAt  DateTime  @default(now())
+  sentAt     DateTime?
+
+  @@index([status, createdAt])
+}
+
+model RateLimit {
+  key         String   @id // e.g. "search:1.2.3.4" or "promo:cart-abc"
+  windowStart DateTime
+  count       Int
+}
+
+model NewsletterSubscriber {
+  id                String   @id @default(cuid())
+  email             String   @unique
+  unsubscribeToken  String   @unique
+  marketingOptIn    Boolean  @default(true)
+  createdAt         DateTime @default(now())
+}
+
+model NotifyRequest {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  email     String
+  createdAt DateTime @default(now())
+
+  @@unique([productId, email])
+}
