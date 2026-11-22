@@ -5,14 +5,17 @@ import type { Product } from "@/types"
 import { StickyCartBar } from "@/components/storefront/sticky-cart-bar"
 import { PdpActions } from "@/components/storefront/pdp-actions"
 import { MobileStickyCart } from "@/components/storefront/pdp-actions"
+import type { SelectedVariant } from "@/lib/validators"
 
 interface PdpStickyWrapperProps {
   product: Product
   selectedSizeLabel?: string | null
   sizeSelectorId?: string
+  selectedVariants?: SelectedVariant[]
+  onRequireSelection?: () => void
 }
 
-export function PdpStickyWrapper({ product, selectedSizeLabel, sizeSelectorId }: PdpStickyWrapperProps) {
+export function PdpStickyWrapper({ product, selectedSizeLabel, sizeSelectorId, selectedVariants, onRequireSelection }: PdpStickyWrapperProps) {
   const ctaRef = useRef<HTMLDivElement>(null)
   const [mobileBarVisible, setMobileBarVisible] = useState(false)
 
@@ -36,13 +39,14 @@ export function PdpStickyWrapper({ product, selectedSizeLabel, sizeSelectorId }:
     <>
       <StickyCartBar product={product} targetRef={ctaRef} />
       <div ref={ctaRef}>
-        <PdpActions product={product} selectedSizeLabel={selectedSizeLabel} sizeSelectorId={sizeSelectorId} />
+        <PdpActions product={product} selectedSizeLabel={selectedSizeLabel} sizeSelectorId={sizeSelectorId} selectedVariants={selectedVariants} onRequireSelection={onRequireSelection} />
       </div>
       <MobileStickyCart
         product={product}
         visible={mobileBarVisible}
         selectedSizeLabel={selectedSizeLabel}
         sizeSelectorId={sizeSelectorId}
+        selectedVariants={selectedVariants}
       />
     </>
   )

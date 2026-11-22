@@ -8,6 +8,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useCart } from "@/context/cart-context"
+import { useCurrency } from "@/components/currency-provider"
 
 interface MiniCartDrawerProps {
   open: boolean
@@ -15,7 +16,8 @@ interface MiniCartDrawerProps {
 }
 
 export function MiniCartDrawer({ open, onOpenChange }: MiniCartDrawerProps) {
-  const { items, subtotal, removeItem, updateQuantity } = useCart()
+  const { items, subtotalCents, removeItem, updateQuantity, count } = useCart()
+  const { formatUsdCents } = useCurrency()
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -23,7 +25,7 @@ export function MiniCartDrawer({ open, onOpenChange }: MiniCartDrawerProps) {
         <SheetHeader className="border-b border-border px-4 py-4">
           <SheetTitle className="flex items-center gap-2">
             <ShoppingBag className="size-5 text-primary" />
-            Your Cart ({items.length})
+            Your Cart ({count})
           </SheetTitle>
         </SheetHeader>
 
@@ -43,16 +45,16 @@ export function MiniCartDrawer({ open, onOpenChange }: MiniCartDrawerProps) {
             <ScrollArea className="flex-1 px-4">
               <div className="flex flex-col gap-4 py-4">
                 {items.map((item) => (
-                  <div key={item.id} className="flex gap-3">
+                  <div key={item.lineId} className="flex gap-3">
                     <div className="relative size-20 shrink-0 overflow-hidden rounded-lg border border-border">
-                      <Image src={item.product.image} alt={item.product.name} fill className="object-cover" sizes="80px" />
+                      <Image src={item.image} alt={item.name} fill className="object-cover" sizes="80px" />
                     </div>
                     <div className="flex flex-1 flex-col gap-1">
                       <div className="flex items-start justify-between gap-2">
-                        <Link href={`/products/${item.product.slug}`} className="text-sm font-medium text-foreground hover:underline line-clamp-2" onClick={() => onOpenChange(false)}>
-                          {item.product.name}
+                        <Link href={`/products/${item.slug}`} className="text-sm font-medium text-foreground hover:underline line-clamp-2" onClick={() => onOpenChange(false)}>
+                          {item.name}
                         </Link>
-                        <button onClick={() => removeItem(item.id)} className="p-1 text-muted-foreground hover:text-destructive transition-colors" aria-label={`Remove ${item.product.name}`}>
+                        <button onClick={() => removeItem(item.lineId)} className="p-1 text-muted-foreground hover:text-destructive transition-colors" aria-label={`Remove ${item.name}`}>
                           <Trash2 className="size-4" />
                         </button>
                       </div>
@@ -64,7 +66,7 @@ export function MiniCartDrawer({ open, onOpenChange }: MiniCartDrawerProps) {
                       <div className="flex items-center justify-between mt-auto">
                         <div className="flex items-center gap-1 rounded-lg border border-border">
                           <button
-                            onClick={() => updateQuantity(item.id, Math.max(1, item.quantity - 1))}
+                            onClick={() => updateQuantity(item.lineId, Math.max(0, item.quantity - 1))}
                             className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                             aria-label="Decrease quantity"
                           >
@@ -72,7 +74,7 @@ export function MiniCartDrawer({ open, onOpenChange }: MiniCartDrawerProps) {
                           </button>
                           <span className="w-8 text-center text-sm font-medium">{item.quantity}</span>
                           <button
-                            onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                            onClick={() => updateQuantity(item.lineId, item.quantity + 1)}
                             className="flex size-7 items-center justify-center text-muted-foreground hover:text-foreground transition-colors"
                             aria-label="Increase quantity"
                           >
@@ -80,7 +82,7 @@ export function MiniCartDrawer({ open, onOpenChange }: MiniCartDrawerProps) {
                           </button>
                         </div>
                         <span className="text-sm font-medium text-foreground">
-                          ${((item.product.salePrice ?? item.product.price) * item.quantity).toFixed(2)}
+                          {formatUsdCents(item.lineTotalCents)}
                         </span>
                       </div>
                     </div>
@@ -92,11 +94,11 @@ export function MiniCartDrawer({ open, onOpenChange }: MiniCartDrawerProps) {
             <div className="border-t border-border p-4">
               <div className="flex items-center justify-between mb-4">
                 <span className="text-sm font-medium text-muted-foreground">Subtotal</span>
-                <span className="text-lg font-bold text-foreground">${subtotal.toFixed(2)}</span>
+                <span className="text-lg font-bold text-foreground">{formatUsdCents(subtotalCents)}</span>
               </div>
               <div className="flex flex-col gap-2">
-                <Button className="w-full" onClick={() => onOpenChange(false)} render={<a href="https://thefrontkit.com/apps/ecommerce-kit?utm_source=github&utm_medium=storefront-lite&utm_campaign=mini-cart" />}>
-                  Checkout (full kit)
+                <Button className="w-full" onClick={() => onOpenChange(false)} render={<Link href="/checkout" />}>
+                  Checkout
                 </Button>
                 <Button variant="outline" className="w-full" onClick={() => onOpenChange(false)} render={<Link href="/cart" />}>
                   View Cart

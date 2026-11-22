@@ -1,28 +1,14 @@
 import type { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { Clock, TrendingUp } from "lucide-react"
+import { TrendingUp } from "lucide-react"
 import { SearchBar } from "@/components/storefront/search-bar"
 import { ProductCard } from "@/components/storefront/product-card"
-import { products } from "@/data/seed"
+import { searchCatalog } from "@/lib/repositories/catalog"
+import { trendingSearches, logSearch } from "@/lib/search"
 
-export const metadata: Metadata = { title: "Search" }
-
-const recentSearches = [
-  "linen shirt",
-  "leather boots",
-  "silk dress",
-  "canvas backpack",
-  "aviator sunglasses",
-]
-
-const trendingSearches = [
-  "oversized blazer",
-  "minimalist watch",
-  "cashmere sweater",
-  "chelsea boots",
-  "leather tote",
-]
+export const dynamic = "force-dynamic"
+export const metadata: Metadata = { title: "Search", robots: { index: false } }
 
 const popularCategories = [
   {
@@ -53,30 +39,26 @@ interface SearchPageProps {
 
 export default async function SearchPage({ searchParams }: SearchPageProps) {
   const { q = "" } = await searchParams
-  const query = q.trim().toLowerCase()
+  const query = q.trim()
 
-  const results = query
-    ? products.filter(
-        (p) =>
-          p.status === "active" &&
-          (p.name.toLowerCase().includes(query) ||
-            p.category.toLowerCase().includes(query) ||
-            p.tags.some((t) => t.toLowerCase().includes(query)))
-      )
-    : []
+  const [results, trending] = await Promise.all([
+    query ? searchCatalog(query, 24).catch(() => []) : Promise.resolve([]),
+    trendingSearches(8).catch(() => []),
+  ])
+  if (query) await logSearch(query).catch(() => undefined)
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
       <h1 className="mb-6 text-3xl font-bold text-foreground md:text-4xl">Search Products</h1>
 
       <div className="mb-8">
-        <SearchBar products={products.filter((p) => p.status === "active")} />
+        <SearchBar />
       </div>
 
       {query && (
         <div>
           <p className="mb-4 text-sm text-muted-foreground">
-            {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{q}&rdquo;
+            {results.length} result{results.length !== 1 ? "s" : ""} for &ldquo;{query}&rdquo;
           </p>
           {results.length > 0 ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -96,33 +78,14 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
 
       {!query && (
         <div className="space-y-10">
-          {/* Recent Searches */}
-          <section>
-            <div className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
-              <Clock className="size-4" />
-              Recent Searches
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {recentSearches.map((term) => (
-                <Link
-                  key={term}
-                  href={`/search?q=${encodeURIComponent(term)}`}
-                  className="rounded-full border border-border bg-card px-4 py-2 text-sm text-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
-                >
-                  {term}
-                </Link>
-              ))}
-            </div>
-          </section>
-
-          {/* Trending Searches */}
+          {/* Trending Searches — real, from the SearchLog aggregate */}
           <section>
             <div className="mb-3 flex items-center gap-2 text-sm font-medium text-muted-foreground">
               <TrendingUp className="size-4" />
               Trending Searches
             </div>
             <div className="flex flex-wrap gap-2">
-              {trendingSearches.map((term) => (
+              {trending.length > 0 ? trending.map(({ term }) => (
                 <Link
                   key={term}
                   href={`/search?q=${encodeURIComponent(term)}`}
@@ -133,7 +96,9 @@ export default async function SearchPage({ searchParams }: SearchPageProps) {
                     {term}
                   </span>
                 </Link>
-              ))}
+              )) : (
+                <p className="text-sm text-muted-foreground">Trending searches will appear here once shoppers start searching.</p>
+              )}
             </div>
           </section>
 

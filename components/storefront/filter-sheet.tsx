@@ -21,7 +21,7 @@ import {
   applyFilters,
   computeFacets,
   buildChips,
-} from "@/hooks/use-product-filters"
+} from "@/lib/filters"
 
 // ============================================================
 // Sticky bottom bar (mobile only)

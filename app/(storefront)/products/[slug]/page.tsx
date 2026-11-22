@@ -1,6 +1,7 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
+import Image from "next/image"
 import { ProductGallery } from "@/components/storefront/product-gallery"
 import { ProductTabs } from "@/components/storefront/product-tabs"
 import { ProductCard } from "@/components/storefront/product-card"
@@ -10,49 +11,92 @@ import { FrequentlyBoughtTogether } from "@/components/storefront/frequently-bou
 import { PdpClient } from "@/components/storefront/pdp-client"
 import { ReviewSnapshot } from "@/components/storefront/review-snapshot"
 import { Star, StarHalf } from "lucide-react"
-import { products, reviews, productBundles, productQuestions } from "@/data/seed"
+import {
+  getProductBySlug,
+  getApprovedReviews,
+  getApprovedQuestions,
+  getBundleCompanions,
+  getRelatedProducts,
+  listActiveProducts,
+} from "@/lib/repositories/catalog"
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>
 }
 
+export const revalidate = 300 // ISR — stock/price freshness traded for catalog-scale caching
+
+export async function generateStaticParams() {
+  const products = await listActiveProducts().catch(() => [])
+  return products.map((p) => ({ slug: p.slug }))
+}
+
 export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
   const { slug } = await params
-  const product = products.find((p) => p.slug === slug)
-  return { title: product?.name ?? "Product" }
+  const product = await getProductBySlug(slug).catch(() => null)
+  if (!product) return { title: "Product" }
+  const price = product.salePrice ?? product.price
+  return {
+    title: product.name,
+    description: product.description,
+    openGraph: {
+      title: `${product.name} — Ember`,
+      description: product.description,
+      images: product.images.slice(0, 1),
+    },
+    other: {
+      "product:price:amount": String(price),
+      "product:price:currency": "USD",
+    },
+  }
 }
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { slug } = await params
-  const product = products.find((p) => p.slug === slug)
+  const product = await getProductBySlug(slug)
   if (!product) notFound()
 
-  const productReviews = reviews.filter((r) => r.productId === product.id)
-
-  const relatedProducts = products
-    .filter((p) => p.category === product.category && p.id !== product.id && p.status === "active")
-    .slice(0, 4)
-
-  const bundle = productBundles.find((b) => b.productId === product.id)
-  const companionProducts = bundle
-    ? bundle.companionIds
-        .map((id) => products.find((p) => p.id === id))
-        .filter((p): p is (typeof products)[number] => p != null && p.status === "active")
-    : []
+  const [productReviews, questions, companionProducts, relatedProducts] = await Promise.all([
+    getApprovedReviews(product.id).catch(() => []),
+    getApprovedQuestions(product.id).catch(() => []),
+    getBundleCompanions(product.id).catch(() => []),
+    getRelatedProducts(product.id, product.categorySlug, 4).catch(() => []),
+  ])
 
   const fullStars = Math.floor(product.rating)
   const hasHalf = product.rating - fullStars >= 0.25 && product.rating - fullStars < 0.75
 
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    image: product.images,
+    description: product.description,
+    sku: product.sku,
+    brand: { "@type": "Brand", name: product.brand },
+    aggregateRating: product.reviewCount > 0
+      ? { "@type": "AggregateRating", ratingValue: product.rating, reviewCount: product.reviewCount }
+      : undefined,
+    offers: {
+      "@type": "Offer",
+      price: (product.salePrice ?? product.price).toFixed(2),
+      priceCurrency: "USD",
+      availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  }
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12 lg:px-8">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\u003c") }} />
       <nav className="mb-6 text-sm text-muted-foreground" aria-label="Breadcrumb">
         <ol className="flex items-center gap-1.5">
           <li><Link href="/" className="hover:text-foreground transition-colors">Home</Link></li>
-          <li>/</li>
+          <li aria-hidden>/</li>
           <li><Link href="/products" className="hover:text-foreground transition-colors">Products</Link></li>
-          <li>/</li>
-          <li><Link href={`/categories/${product.category.toLowerCase().replace(/ & /g, "-").replace(/ /g, "-")}`} className="hover:text-foreground transition-colors">{product.category}</Link></li>
-          <li>/</li>
+          <li aria-hidden>/</li>
+          <li><Link href={`/categories/${product.categorySlug}`} className="hover:text-foreground transition-colors">{product.category}</Link></li>
+          <li aria-hidden>/</li>
           <li className="text-foreground font-medium">{product.name}</li>
         </ol>
       </nav>
@@ -96,7 +140,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
       </div>
 
       <div className="mt-12 sm:mt-16" id="product-tabs">
-        <ProductTabs product={product} specs={product.specs} reviews={productReviews} questions={productQuestions} />
+        <ProductTabs product={product} specs={product.specs} reviews={productReviews} questions={questions} />
       </div>
 
       {companionProducts.length > 0 && (

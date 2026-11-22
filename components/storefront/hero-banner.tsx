@@ -1,4 +1,5 @@
 import Link from "next/link"
+import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { ArrowRight } from "lucide-react"
 
@@ -7,10 +8,13 @@ export function HeroBanner() {
     <section className="relative">
       {/* Full-width hero image with overlay */}
       <div className="relative h-[70vh] min-h-[480px] max-h-[720px] overflow-hidden bg-foreground">
-        <img
+        <Image
           src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600&h=900&fit=crop&auto=format&q=80"
-          alt="Fashion store"
-          className="absolute inset-0 h-full w-full object-cover opacity-60"
+          alt="Woman shopping the new Ember season collection"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover opacity-60"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
 

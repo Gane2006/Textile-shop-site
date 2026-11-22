@@ -1,5 +1,7 @@
 import Link from "next/link"
-import { products } from "@/data/seed"
+import Image from "next/image"
+import type { Product } from "@/types"
+import { PriceFromUsd } from "@/components/price"
 
 const ugcEntries = [
   { imageId: "1509631179647-0177331693ae", productId: "prod-001", alt: "Customer wearing a relaxed linen shirt outdoors" },
@@ -10,15 +12,11 @@ const ugcEntries = [
   { imageId: "1441984904996-e0b6ba687e04", productId: "prod-004", alt: "Customer in a heavyweight hoodie" },
 ]
 
-function formatPrice(price: number) {
-  return `$${price.toFixed(2)}`
-}
-
-export function UGCGrid() {
+export function UGCGrid({ products }: { products: Product[] }) {
   return (
     <div>
       <p className="mb-6 text-sm text-muted-foreground">
-        Real customers, real style. Tag us to be featured.
+        The Ember edit — shop the pieces behind the looks. Tag <span className="font-medium text-foreground">@ember</span> to be featured.
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {ugcEntries.map((entry) => {
@@ -33,10 +31,12 @@ export function UGCGrid() {
               href={`/products/${product.slug}`}
               className="group relative block aspect-square overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
-              <img
+              <Image
                 src={`https://images.unsplash.com/photo-${entry.imageId}?w=400&h=400&fit=crop&auto=format`}
                 alt={entry.alt}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                fill
+                sizes="(max-width: 640px) 50vw, 16vw"
+                className="object-cover transition-transform duration-500 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/40 group-focus-visible:bg-black/40" />
               <div className="absolute inset-0 flex flex-col items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
@@ -46,9 +46,7 @@ export function UGCGrid() {
                 <span className="mt-0.5 text-xs font-medium text-white">
                   {product.name}
                 </span>
-                <span className="mt-1 text-xs font-semibold text-white">
-                  {formatPrice(displayPrice)}
-                </span>
+                <PriceFromUsd usd={displayPrice} className="mt-1 text-xs font-semibold text-white" />
               </div>
             </Link>
           )

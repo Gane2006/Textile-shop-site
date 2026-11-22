@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { useState } from "react"
 import type { Product } from "@/types"
 import { Card, CardContent } from "@/components/ui/card"
@@ -16,6 +17,7 @@ import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { useCart } from "@/context/cart-context"
 import { useWishlist } from "@/context/wishlist-context"
+import { useCurrency } from "@/components/currency-provider"
 import { QuickViewDialog } from "@/components/storefront/quick-view-dialog"
 
 interface ProductCardProps {
@@ -81,15 +83,19 @@ function getPriceRange(product: Product): { min: number; max: number } | null {
 }
 
 function PriceDisplay({ product }: { product: Product }) {
+  const { formatUsdCents } = useCurrency()
   const range = getPriceRange(product)
   const pct = product.salePrice ? Math.round(((product.price - product.salePrice) / product.price) * 100) : 0
+  const toCents = (d: number) => Math.round(d * 100)
 
   if (range) {
     return (
       <div className="flex flex-wrap items-baseline gap-1.5">
-        <span className="text-sm font-bold text-foreground">${range.min.toFixed(2)}–${range.max.toFixed(2)}</span>
+        <span className="text-sm font-bold text-foreground">
+          {formatUsdCents(toCents(range.min))}–{formatUsdCents(toCents(range.max))}
+        </span>
         {product.salePrice && (
-          <span className="text-xs text-muted-foreground line-through">${product.price.toFixed(2)}</span>
+          <span className="text-xs text-muted-foreground line-through">{formatUsdCents(toCents(product.price))}</span>
         )}
       </div>
     )
@@ -97,13 +103,13 @@ function PriceDisplay({ product }: { product: Product }) {
   if (product.salePrice) {
     return (
       <div className="flex items-baseline gap-1.5">
-        <span className="text-sm font-bold text-foreground">${product.salePrice.toFixed(2)}</span>
-        <span className="text-xs text-muted-foreground line-through">${product.price.toFixed(2)}</span>
+        <span className="text-sm font-bold text-foreground">{formatUsdCents(toCents(product.salePrice))}</span>
+        <span className="text-xs text-muted-foreground line-through">{formatUsdCents(toCents(product.price))}</span>
         <span className="text-xs font-semibold text-chart-4">{pct}% OFF</span>
       </div>
     )
   }
-  return <span className="text-sm font-bold text-foreground">${product.price.toFixed(2)}</span>
+  return <span className="text-sm font-bold text-foreground">{formatUsdCents(toCents(product.price))}</span>
 }
 
 /* ------------------------------------------------------------------ */
@@ -222,12 +228,12 @@ export function ProductCard({
             href={productHref}
             className="relative block w-24 shrink-0 overflow-hidden rounded-md bg-muted sm:w-32 aspect-[3/4]"
           >
-            <img
+            <Image
               src={product.image}
               alt={product.name}
-              loading="lazy"
-              decoding="async"
-              className="h-full w-full object-cover"
+              fill
+              sizes="(max-width: 640px) 50vw, 25vw"
+              className="object-cover"
             />
             {product.salePrice && (
               <span className="absolute left-1.5 top-1.5 rounded-sm bg-destructive px-1.5 py-0.5 text-[10px] font-semibold text-white">Sale</span>
@@ -269,23 +275,23 @@ export function ProductCard({
       <div className="h-full flex flex-col">
         {/* Image */}
         <Link href={productHref} className="relative block aspect-[3/4] overflow-hidden rounded-md bg-muted">
-          <img
+          <Image
             src={product.image}
             alt={product.name}
-            loading="lazy"
-            decoding="async"
+            fill
+            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
             className={cn(
-              "absolute inset-0 h-full w-full object-cover transition-opacity duration-500",
+              "object-cover transition-opacity duration-500",
               secondImage && "group-hover:opacity-0"
             )}
           />
           {secondImage && (
-            <img
+            <Image
               src={secondImage}
               alt={`${product.name} alternate view`}
-              loading="lazy"
-              decoding="async"
-              className="absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+              fill
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             />
           )}
 
@@ -352,7 +358,13 @@ export function ProductCard({
               <button
                 className="flex w-full items-center justify-center gap-2 bg-foreground py-2.5 text-xs font-semibold uppercase tracking-wider text-background transition-opacity hover:opacity-90"
                 aria-label={`Add ${product.name} to bag`}
-                onClick={(e) => { e.preventDefault(); e.stopPropagation(); addItem(product); onQuickAdd?.(product); toast.success(`${product.name} added to cart`) }}
+                onClick={(e) => {
+                  e.preventDefault(); e.stopPropagation()
+                  // Apparel needs a size decision — send shoppers to the PDP instead of guessing
+                  const hasSizes = product.variants.some((v) => v.type === "size")
+                  if (hasSizes) { window.location.href = productHref; return }
+                  addItem({ productId: product.id }); onQuickAdd?.(product); toast.success(`${product.name} added to cart`)
+                }}
               >
                 Add to Bag
               </button>

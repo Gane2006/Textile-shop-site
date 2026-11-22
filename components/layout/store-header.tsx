@@ -26,11 +26,19 @@ import { MiniCartDrawer } from "@/components/storefront/mini-cart-drawer"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { CurrencySelector } from "@/components/layout/currency-selector"
 import { SearchBar } from "@/components/storefront/search-bar"
-import { storeNavItems, categories, products } from "@/data/seed"
 import { cn } from "@/lib/utils"
 import { useCart } from "@/context/cart-context"
+import type { Category } from "@/types"
 
-export function StoreHeader() {
+export const storeNavItems = [
+  { title: "Men", href: "/categories/men" },
+  { title: "Women", href: "/categories/women" },
+  { title: "Footwear", href: "/categories/footwear" },
+  { title: "Accessories", href: "/categories/accessories" },
+  { title: "Sale", href: "/products?sale=true" },
+]
+
+export function StoreHeader({ categories }: { categories: Category[] }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -53,13 +61,7 @@ export function StoreHeader() {
       {announcementVisible && (
         <div className="relative bg-foreground text-background text-center text-xs py-2.5 px-4">
           <span>
-            Free storefront by thefrontkit. Checkout, accounts and admin are in the{" "}
-            <a
-              href="https://thefrontkit.com/apps/ecommerce-kit?utm_source=github&utm_medium=storefront-lite&utm_campaign=announcement"
-              className="underline underline-offset-2 hover:opacity-80"
-            >
-              full kit
-            </a>
+            Free shipping over $100 · 30-day returns · <Link href="/fit-passport" className="underline underline-offset-2 hover:opacity-80">Meet the Fit Passport</Link>
           </span>
           <button
             onClick={() => setAnnouncementVisible(false)}
@@ -167,7 +169,7 @@ export function StoreHeader() {
 
             {/* Search bar (desktop) */}
             <div className="hidden flex-1 md:block md:max-w-sm lg:max-w-md">
-              <SearchBar products={products} />
+              <SearchBar />
             </div>
 
             <div className="flex-1 md:hidden" />
@@ -217,7 +219,7 @@ export function StoreHeader() {
           {/* Mobile search bar */}
           {searchOpen && (
             <div className="border-t border-border py-3 md:hidden">
-              <SearchBar products={products} />
+              <SearchBar />
             </div>
           )}
         </div>
@@ -243,13 +245,13 @@ export function StoreHeader() {
                 </Link>
               ))}
               <div className="my-2 border-t border-border" />
-              <a
-                href="https://thefrontkit.com/apps/ecommerce-kit?utm_source=github&utm_medium=storefront-lite&utm_campaign=mobile-menu"
-                className="flex min-h-11 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-muted"
+              <Link
+                href="/fit-passport"
+                className="flex min-h-11 items-center rounded-lg px-3 py-2 text-sm font-medium text-primary transition-colors hover:bg-muted"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Get the full kit (checkout, accounts, admin)
-              </a>
+                Fit Passport
+              </Link>
             </nav>
           </SheetContent>
         </Sheet>

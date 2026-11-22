@@ -1,8 +1,17 @@
 import type { Metadata } from "next"
-import { ProductsPageClient } from "./products-client"
+import { CatalogBrowser } from "@/components/storefront/catalog-browser"
+import { listActiveProducts } from "@/lib/repositories/catalog"
 
-export const metadata: Metadata = { title: "All Products" }
+export const metadata: Metadata = {
+  title: "All Products",
+  description: "Browse the full Ember catalog — apparel, footwear and accessories with live stock and fit guidance.",
+}
 
-export default function ProductsPage() {
-  return <ProductsPageClient />
+interface ProductsPageProps {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}
+
+export default async function ProductsPage({ searchParams }: ProductsPageProps) {
+  const [products, params] = await Promise.all([listActiveProducts(), searchParams])
+  return <CatalogBrowser products={products} title="All Products" searchParams={params} />
 }

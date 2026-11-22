@@ -13,22 +13,33 @@ import { cn } from "@/lib/utils"
 import { useCart } from "@/context/cart-context"
 import { useWishlist } from "@/context/wishlist-context"
 import type { Product } from "@/types"
+import type { SelectedVariant } from "@/lib/validators"
+import { useCurrency } from "@/components/currency-provider"
 
 interface PdpActionsProps {
   product: Product
   selectedSizeLabel?: string | null
   sizeSelectorId?: string
+  selectedVariants?: SelectedVariant[]
+  /** Called when the user taps Add to Cart without a required selection */
+  onRequireSelection?: () => void
 }
 
-export function PdpActions({ product, selectedSizeLabel, sizeSelectorId }: PdpActionsProps) {
+export function PdpActions({ product, selectedSizeLabel, sizeSelectorId, selectedVariants, onRequireSelection }: PdpActionsProps) {
   const { addItem } = useCart()
   const { isInWishlist, toggle: toggleWishlist } = useWishlist()
   const wishActive = isInWishlist(product.id)
   const [quantity, setQuantity] = useState(1)
   const [addedToCart, setAddedToCart] = useState(false)
 
+  const hasSizes = product.variants.some((v) => v.type === "size")
+
   function handleAddToCart() {
-    addItem(product, quantity)
+    if (hasSizes && !selectedSizeLabel) {
+      onRequireSelection?.()
+      return
+    }
+    addItem({ productId: product.id, quantity, selectedVariants })
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
   }
@@ -78,9 +89,10 @@ interface MobileStickyCartProps {
   visible: boolean
   selectedSizeLabel?: string | null
   sizeSelectorId?: string
+  selectedVariants?: SelectedVariant[]
 }
 
-export function MobileStickyCart({ product, visible, selectedSizeLabel, sizeSelectorId }: MobileStickyCartProps) {
+export function MobileStickyCart({ product, visible, selectedSizeLabel, sizeSelectorId, selectedVariants }: MobileStickyCartProps) {
   const { addItem } = useCart()
   const [addedToCart, setAddedToCart] = useState(false)
 
@@ -95,17 +107,17 @@ export function MobileStickyCart({ product, visible, selectedSizeLabel, sizeSele
       return
     }
 
-    addItem(product)
+    addItem({ productId: product.id, selectedVariants })
     setAddedToCart(true)
     setTimeout(() => setAddedToCart(false), 2000)
-  }, [product, selectedSizeLabel, sizeSelectorId, addItem])
+  }, [product, selectedSizeLabel, sizeSelectorId, addItem, selectedVariants])
 
   if (!visible || product.stock === 0) return null
 
-  const displayPrice = product.salePrice ?? product.price
-
-  // Build label text: "Size M . $168.00" or just "$168.00"
-  const priceText = `$${displayPrice.toFixed(2)}`
+  const { formatUsdCents } = useCurrency()
+  const displayCents = Math.round((product.salePrice ?? product.price) * 100)
+  const priceCents = Math.round(product.price * 100)
+  const priceText = formatUsdCents(displayCents)
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 backdrop-blur p-3 md:hidden transition-transform duration-300">
@@ -119,7 +131,7 @@ export function MobileStickyCart({ product, visible, selectedSizeLabel, sizeSele
           {product.salePrice ? (
             <div className="flex items-center gap-2">
               <span className="text-lg font-bold text-foreground">{priceText}</span>
-              <span className="text-xs text-muted-foreground line-through">${product.price.toFixed(2)}</span>
+              <span className="text-xs text-muted-foreground line-through">{formatUsdCents(priceCents)}</span>
             </div>
           ) : (
             <span className="text-lg font-bold text-foreground">{priceText}</span>

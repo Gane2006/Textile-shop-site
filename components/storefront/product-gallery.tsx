@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useCallback } from "react"
+import Image from "next/image"
 import Zoom from "react-medium-image-zoom"
 import "react-medium-image-zoom/dist/styles.css"
 import { Button } from "@/components/ui/button"
@@ -35,12 +36,13 @@ export function ProductGallery({ images }: ProductGalleryProps) {
               )}
             >
               <Zoom zoomMargin={40}>
-                <img
+                <Image
                   src={image}
                   alt={`Product image ${index + 1}`}
                   className="h-full w-full object-cover cursor-zoom-in"
-                  width={800}
-                  height={800}
+                  width={900}
+                  height={900}
+                  priority={index === 0}
                 />
               </Zoom>
             </div>
@@ -102,9 +104,11 @@ export function ProductGallery({ images }: ProductGalleryProps) {
                 )}
                 aria-label={`View image ${index + 1}`}
               >
-                <img
+                <Image
                   src={images[index]}
                   alt={`Product thumbnail ${index + 1}`}
+                  fill
+                  sizes="80px"
                   className="h-full w-full rounded-xl object-cover"
                 />
               </button>

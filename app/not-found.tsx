@@ -2,13 +2,16 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Home, Search, ShoppingBag } from "lucide-react"
-import { products } from "@/data/seed"
 import { ProductCard } from "@/components/storefront/product-card"
+import { listActiveProducts } from "@/lib/repositories/catalog"
 import { CartProvider } from "@/context/cart-context"
 import { WishlistProvider } from "@/context/wishlist-context"
 import { TooltipProvider } from "@/components/ui/tooltip"
 
-export default function NotFound() {
+export default async function NotFound() {
+  const popular = (await listActiveProducts().catch(() => []))
+    .sort((a, b) => b.rating - a.rating)
+    .slice(0, 4)
   return (
     <CartProvider>
       <WishlistProvider>
@@ -35,15 +38,16 @@ export default function NotFound() {
               </div>
 
               {/* Search */}
-              <div className="relative w-full max-w-sm">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground" />
+              <form action="/search" method="get" className="relative w-full max-w-sm" role="search">
+                <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   type="search"
+                  name="q"
                   placeholder="Search products..."
                   className="pl-9"
                   aria-label="Search products"
                 />
-              </div>
+              </form>
 
               <div className="flex gap-3">
                 <Button render={<Link href="/" />}>
@@ -59,13 +63,9 @@ export default function NotFound() {
               <div className="mt-12 w-full max-w-4xl">
                 <h2 className="mb-6 text-lg font-semibold text-foreground">Popular Products</h2>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {products
-                    .filter((p) => p.status === "active")
-                    .sort((a, b) => b.rating - a.rating)
-                    .slice(0, 4)
-                    .map((product) => (
-                      <ProductCard key={product.id} product={product} />
-                    ))}
+                  {popular.map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
                 </div>
               </div>
             </div>

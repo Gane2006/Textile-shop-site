@@ -10,8 +10,9 @@ import { SizeGuideDialog } from "@/components/storefront/size-guide-dialog"
 import { PdpStickyWrapper } from "@/components/storefront/pdp-sticky-wrapper"
 import { NotifyMeForm } from "@/components/storefront/notify-me-form"
 
-import { MapPin, Truck, RotateCcw, Shield } from "lucide-react"
-import { getEstimatedDelivery } from "@/data/seed"
+import { Truck, RotateCcw, Shield } from "lucide-react"
+import { DeliveryEstimate } from "@/components/storefront/delivery-estimate"
+import { PriceFromUsd } from "@/components/price"
 
 interface PdpClientProps {
   product: Product
@@ -39,6 +40,13 @@ export function PdpClient({ product }: PdpClientProps) {
 
   // Get the label for the selected size (e.g. "M", "L")
   const selectedSizeLabel = selectedSizeVariant?.value ?? null
+  const selectedVariants = [
+    ...(selectedColorVariant ? [{ type: "color" as const, value: selectedColorVariant.name }] : []),
+    ...(selectedSizeVariant ? [{ type: "size" as const, value: selectedSizeVariant.value }] : []),
+  ]
+  const scrollToSizeSelector = () => {
+    document.getElementById(SIZE_SELECTOR_ID)?.scrollIntoView({ behavior: "smooth", block: "center" })
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -46,12 +54,12 @@ export function PdpClient({ product }: PdpClientProps) {
       <div className="flex items-baseline gap-2">
         {product.salePrice ? (
           <>
-            <span className="text-2xl font-bold text-foreground">${displayPrice.toFixed(2)}</span>
-            <span className="text-base text-muted-foreground line-through">${product.price.toFixed(2)}</span>
+            <PriceFromUsd usd={displayPrice} className="text-2xl font-bold text-foreground" />
+            <PriceFromUsd usd={product.price} className="text-base text-muted-foreground line-through" />
             <span className="text-sm font-semibold text-chart-4">{savingsPct}% OFF</span>
           </>
         ) : (
-          <span className="text-2xl font-bold text-foreground">${displayPrice.toFixed(2)}</span>
+          <PriceFromUsd usd={displayPrice} className="text-2xl font-bold text-foreground" />
         )}
       </div>
 
@@ -103,37 +111,28 @@ export function PdpClient({ product }: PdpClientProps) {
           product={product}
           selectedSizeLabel={selectedSizeLabel}
           sizeSelectorId={SIZE_SELECTOR_ID}
+          selectedVariants={selectedVariants}
+          onRequireSelection={scrollToSizeSelector}
         />
       ) : (
-        <NotifyMeForm productName={product.name} />
+        <NotifyMeForm productId={product.id} productName={product.name} />
       )}
 
       {/* Delivery & returns */}
       <div className="flex flex-col gap-3 rounded-lg border border-border p-4 text-sm">
-        <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-          <MapPin className="size-4 text-muted-foreground" />
-          Delivery
-        </div>
-        <div className="flex items-center gap-2">
-          <Input
-            placeholder="Enter ZIP code"
-            className="h-9 max-w-36"
-            aria-label="ZIP code for delivery estimate"
-          />
-          <Button variant="outline" size="sm">Check</Button>
-        </div>
+        <DeliveryEstimate />
         <div className="flex flex-col gap-1.5 text-muted-foreground">
           <div className="flex items-center gap-2">
             <Truck className="size-4 shrink-0" />
-            <span>Estimated delivery: {getEstimatedDelivery()}</span>
+            <span>Free standard shipping over $100</span>
           </div>
           <div className="flex items-center gap-2">
             <RotateCcw className="size-4 shrink-0" />
-            <span>30-day easy returns</span>
+            <span>30-day easy returns & exchanges</span>
           </div>
           <div className="flex items-center gap-2">
             <Shield className="size-4 shrink-0" />
-            <span>Secure payment</span>
+            <span>Secure payment & Fit Guarantee on eligible apparel</span>
           </div>
         </div>
       </div>

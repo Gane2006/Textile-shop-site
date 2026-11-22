@@ -1,25 +1,36 @@
 "use client"
 
 import { useState } from "react"
-import { Bell } from "lucide-react"
+import { Bell, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
-import { toast } from "sonner"
+import { apiFetch, ApiError } from "@/lib/client-api"
 
 interface NotifyMeFormProps {
+  productId: string
   productName: string
 }
 
-export function NotifyMeForm({ productName }: NotifyMeFormProps) {
+export function NotifyMeForm({ productId, productName }: NotifyMeFormProps) {
   const [email, setEmail] = useState("")
-  const [submitted, setSubmitted] = useState(false)
-  function handleSubmit(e: React.FormEvent) {
+  const [status, setStatus] = useState<"idle" | "submitting" | "done" | "error">("idle")
+  const [message, setMessage] = useState<string | null>(null)
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setSubmitted(true)
-    toast.success("You're on the list!", {
-      description: `We'll notify you at ${email} when ${productName} is back in stock.`,
-    })
+    setStatus("submitting")
+    setMessage(null)
+    try {
+      const result = await apiFetch<{ ok: boolean; alreadyRegistered?: boolean }>("/api/notify", {
+        body: { productId, email },
+      })
+      setStatus("done")
+      setMessage(result.alreadyRegistered ? "You're already on the list — we'll email you." : null)
+    } catch (error) {
+      setStatus("error")
+      setMessage(error instanceof ApiError ? error.message : "Something went wrong. Please try again.")
+    }
   }
 
   return (
@@ -32,12 +43,12 @@ export function NotifyMeForm({ productName }: NotifyMeFormProps) {
           <div>
             <h3 className="font-semibold text-foreground">Out of Stock</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              Get notified when this item is back in stock.
+              We'll email you when {productName} is back.
             </p>
           </div>
-          {submitted ? (
-            <p className="text-sm font-medium text-primary">
-              We&apos;ll email you when it&apos;s available!
+          {status === "done" ? (
+            <p className="text-sm font-medium text-primary" role="status">
+              {message ?? "You're on the list — we'll email you when it's available."}
             </p>
           ) : (
             <form onSubmit={handleSubmit} className="flex w-full max-w-sm gap-2">
@@ -49,11 +60,14 @@ export function NotifyMeForm({ productName }: NotifyMeFormProps) {
                 required
                 aria-label="Email for stock notification"
               />
-              <Button type="submit" className="shrink-0">
-                <Bell className="mr-2 size-4" />
+              <Button type="submit" className="shrink-0" disabled={status === "submitting"}>
+                {status === "submitting" ? <Loader2 className="size-4 animate-spin" /> : <Bell className="mr-2 size-4" />}
                 Notify Me
               </Button>
             </form>
+          )}
+          {status === "error" && message && (
+            <p className="text-sm text-destructive" role="alert">{message}</p>
           )}
         </div>
       </CardContent>

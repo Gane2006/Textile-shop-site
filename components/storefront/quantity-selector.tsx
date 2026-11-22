@@ -9,6 +9,8 @@ interface QuantitySelectorProps {
   min?: number
   max?: number
   defaultValue?: number
+  /** When provided the component is controlled */
+  value?: number
   onChange?: (value: number) => void
 }
 
@@ -16,13 +18,15 @@ export function QuantitySelector({
   min = 1,
   max = 99,
   defaultValue = 1,
+  value,
   onChange,
 }: QuantitySelectorProps) {
-  const [quantity, setQuantity] = useState(defaultValue)
+  const [internal, setInternal] = useState(defaultValue)
+  const quantity = value ?? internal
 
   function updateQuantity(newValue: number) {
     const clamped = Math.min(Math.max(newValue, min), max)
-    setQuantity(clamped)
+    if (value === undefined) setInternal(clamped)
     onChange?.(clamped)
   }
 

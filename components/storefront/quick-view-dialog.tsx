@@ -14,6 +14,8 @@ import { Star, StarHalf, ShoppingCart } from "lucide-react"
 import { useCart } from "@/context/cart-context"
 import { toast } from "sonner"
 import { formatReviewCount } from "@/components/storefront/product-card"
+import { useCurrency } from "@/components/currency-provider"
+import Image from "next/image"
 
 interface QuickViewDialogProps {
   product: Product
@@ -23,6 +25,7 @@ interface QuickViewDialogProps {
 
 export function QuickViewDialog({ product, open, onOpenChange }: QuickViewDialogProps) {
   const { addItem } = useCart()
+  const { formatUsdCents } = useCurrency()
   const [selectedColor, setSelectedColor] = useState<string | null>(null)
   const [selectedSize, setSelectedSize] = useState<string | null>(null)
 
@@ -32,7 +35,12 @@ export function QuickViewDialog({ product, open, onOpenChange }: QuickViewDialog
   const hasHalf = product.rating - fullStars >= 0.25 && product.rating - fullStars < 0.75
 
   function handleAddToCart() {
-    addItem(product)
+    const hasSizes = product.variants.some((v) => v.type === "size")
+    if (hasSizes) {
+      window.location.href = `/products/${product.slug}`
+      return
+    }
+    addItem({ productId: product.id })
     toast.success(`${product.name} added to cart`)
     onOpenChange(false)
   }
@@ -45,11 +53,13 @@ export function QuickViewDialog({ product, open, onOpenChange }: QuickViewDialog
         </DialogHeader>
         <div className="grid sm:grid-cols-2 gap-6">
           <div className="flex items-center">
-            <div className="aspect-square w-full overflow-hidden rounded-lg bg-muted">
-              <img
+            <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-muted">
+              <Image
                 src={product.image}
                 alt={product.name}
-                className="h-full w-full object-cover"
+                fill
+                sizes="(max-width: 640px) 100vw, 320px"
+                className="object-cover"
               />
             </div>
           </div>
@@ -70,11 +80,11 @@ export function QuickViewDialog({ product, open, onOpenChange }: QuickViewDialog
             <div className="flex items-baseline gap-2">
               {product.salePrice ? (
                 <>
-                  <span className="text-xl font-bold text-foreground">${product.salePrice.toFixed(2)}</span>
-                  <span className="text-sm text-muted-foreground line-through">${product.price.toFixed(2)}</span>
+                  <span className="text-xl font-bold text-foreground">{formatUsdCents(Math.round(product.salePrice * 100))}</span>
+                  <span className="text-sm text-muted-foreground line-through">{formatUsdCents(Math.round(product.price * 100))}</span>
                 </>
               ) : (
-                <span className="text-xl font-bold text-foreground">${product.price.toFixed(2)}</span>
+                <span className="text-xl font-bold text-foreground">{formatUsdCents(Math.round(product.price * 100))}</span>
               )}
             </div>
 
