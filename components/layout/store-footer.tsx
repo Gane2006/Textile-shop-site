@@ -1,10 +1,7 @@
-"use client"
-
 import Link from "next/link"
 import { ShoppingBag } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
+import { NewsletterForm } from "@/components/layout/newsletter-form"
 
 const shopLinks = [
   { title: "All Products", href: "/products" },
@@ -12,19 +9,22 @@ const shopLinks = [
   { title: "Women", href: "/categories/women" },
   { title: "Footwear", href: "/categories/footwear" },
   { title: "Accessories", href: "/categories/accessories" },
+  { title: "Sale", href: "/products?sale=true" },
 ]
 
-const utm = "utm_source=github&utm_medium=storefront-lite&utm_campaign=footer"
-
-const fullKitLinks = [
-  { title: "Full E-commerce Kit (56 screens)", href: `https://thefrontkit.com/apps/ecommerce-kit?${utm}` },
-  { title: "Full-Stack Kit (Supabase + Stripe)", href: `https://thefrontkit.com/apps/ecommerce-fullstack-kit?${utm}` },
-  { title: "Live demo of the full kit", href: "https://ecommerce-kit-code.vercel.app" },
+const helpLinks = [
+  { title: "Delivery & Shipping", href: "/shipping" },
+  { title: "Returns & Exchanges", href: "/returns" },
+  { title: "Fit Passport", href: "/fit-passport" },
+  { title: "Fit Guarantee", href: "/fit-guarantee" },
+  { title: "Contact Us", href: "/contact" },
 ]
 
-const resourceLinks = [
-  { title: "Next.js e-commerce templates compared", href: `https://thefrontkit.com/blogs/nextjs-ecommerce-template-guide-2026?${utm}` },
-  { title: "Built by thefrontkit", href: `https://thefrontkit.com?${utm}` },
+const companyLinks = [
+  { title: "Our Story", href: "/about" },
+  { title: "Privacy Policy", href: "/privacy" },
+  { title: "Terms of Service", href: "/terms" },
+  { title: "Sustainability", href: "/sustainability" },
 ]
 
 export function StoreFooter() {
@@ -37,10 +37,7 @@ export function StoreFooter() {
             <ul className="mt-4 space-y-3">
               {shopLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
+                  <Link href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                     {link.title}
                   </Link>
                 </li>
@@ -49,14 +46,11 @@ export function StoreFooter() {
           </div>
 
           <div>
-            <h3 className="text-base font-semibold text-foreground">Get the Full Kit</h3>
+            <h3 className="text-base font-semibold text-foreground">Help</h3>
             <ul className="mt-4 space-y-3">
-              {fullKitLinks.map((link) => (
+              {helpLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
+                  <Link href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                     {link.title}
                   </Link>
                 </li>
@@ -65,14 +59,11 @@ export function StoreFooter() {
           </div>
 
           <div>
-            <h3 className="text-base font-semibold text-foreground">Resources</h3>
+            <h3 className="text-base font-semibold text-foreground">Company</h3>
             <ul className="mt-4 space-y-3">
-              {resourceLinks.map((link) => (
+              {companyLinks.map((link) => (
                 <li key={link.href}>
-                  <Link
-                    href={link.href}
-                    className="text-sm text-muted-foreground transition-colors hover:text-foreground"
-                  >
+                  <Link href={link.href} className="text-sm text-muted-foreground transition-colors hover:text-foreground">
                     {link.title}
                   </Link>
                 </li>
@@ -83,23 +74,9 @@ export function StoreFooter() {
           <div>
             <h3 className="text-base font-semibold text-foreground">Newsletter</h3>
             <p className="mt-4 text-base text-muted-foreground">
-              Subscribe to get special offers, free giveaways, and new arrivals.
+              New arrivals, restocks and styling notes. One email a week, unsubscribe any time.
             </p>
-            <form
-              className="mt-4 flex gap-2"
-              onSubmit={(e) => e.preventDefault()}
-            >
-              <Input
-                type="email"
-                placeholder="you@example.com"
-                className="h-9 flex-1"
-                aria-label="Email address for newsletter"
-                required
-              />
-              <Button type="submit" size="sm" className="h-9 shrink-0">
-                Subscribe
-              </Button>
-            </form>
+            <NewsletterForm />
           </div>
         </div>
 
@@ -112,6 +89,11 @@ export function StoreFooter() {
               &copy; {new Date().getFullYear()} Ember. All rights reserved.
             </span>
           </div>
+          <nav className="flex items-center gap-4 text-xs text-muted-foreground" aria-label="Legal">
+            <Link href="/privacy" className="hover:text-foreground">Privacy</Link>
+            <Link href="/terms" className="hover:text-foreground">Terms</Link>
+            <Link href="/returns" className="hover:text-foreground">Returns</Link>
+          </nav>
         </div>
       </div>
     </footer>

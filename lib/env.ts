@@ -23,6 +23,14 @@ export const env = {
   STRIPE_TAX_ENABLED: process.env.STRIPE_TAX_ENABLED === "true",
   stripeEnabled: Boolean(process.env.STRIPE_SECRET_KEY),
 
+  /**
+   * DEV/DEMO ONLY — never in production. When set to "1" (and NODE_ENV is not
+   * production), the checkout API finalizes orders without Stripe so the full
+   * purchase path can be exercised locally/E2E. The finalize logic is the same
+   * code path the Stripe webhook calls; production ignores this flag entirely.
+   */
+  EMBER_DEV_PAYMENTS: process.env.EMBER_DEV_PAYMENTS === "1",
+
   RESEND_API_KEY: process.env.RESEND_API_KEY ?? "",
   EMAIL_FROM: process.env.EMAIL_FROM ?? "Ember <orders@ember.example.com>",
   emailEnabled: Boolean(process.env.RESEND_API_KEY),
