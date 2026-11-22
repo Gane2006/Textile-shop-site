@@ -277,10 +277,17 @@ export function assessFit(
 
 const SIZE_ORDER = ["XXS", "XS", "S", "M", "L", "XL", "2XL", "3XL"]
 export function sizeRank(size: string): number {
-  const i = SIZE_ORDER.indexOf(size.toUpperCase())
+  const upper = size.toUpperCase().trim()
+  const i = SIZE_ORDER.indexOf(upper)
   if (i >= 0) return i
-  const n = Number(size)
-  return Number.isFinite(n) ? 100 + n : 200 + size.localeCompare("a")
+  // Composite labels like "Size S · Floral" still carry a size token.
+  const match = upper.match(/\b(2XL|3XL|XXS|XS|XL|S|M|L)\b/)
+  if (match) {
+    const j = SIZE_ORDER.indexOf(match[1])
+    if (j >= 0) return j
+  }
+  const n = Number(upper)
+  return Number.isFinite(n) ? 100 + n : 200 + upper.localeCompare("a")
 }
 
 /** Merchant-side return-risk band for a line, given its fit score. */

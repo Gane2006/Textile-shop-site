@@ -11,8 +11,10 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Progress } from "@/components/ui/progress"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
-import { Star, StarHalf, CheckCircle, ThumbsUp, Pencil, MessageCircle, HelpCircle, ArrowUpDown, X } from "lucide-react"
+import { Star, StarHalf, CheckCircle, ThumbsUp, Pencil, MessageCircle, HelpCircle, ArrowUpDown, X, Loader2 } from "lucide-react"
 import { toast } from "sonner"
+import { useRouter, usePathname } from "next/navigation"
+import { apiFetch, ApiError } from "@/lib/client-api"
 import { cn } from "@/lib/utils"
 
 interface ProductTabsProps {
@@ -91,6 +93,48 @@ function ReviewBreakdown({
   )
 }
 
+function useAuthRedirect() {
+  const router = useRouter()
+  const pathname = usePathname()
+  return () => router.push(`/auth/sign-in?next=${encodeURIComponent(pathname)}`)
+}
+
+function handleFormError(error: unknown, fallback: string, onAuth: () => void) {
+  if (error instanceof ApiError && error.code === "not_authenticated") {
+    toast.error("Sign in required", { description: "You'll be taken back here after signing in." })
+    onAuth()
+    return
+  }
+  toast.error(error instanceof ApiError ? error.message : fallback)
+}
+
+function HelpfulButton({ kind, id, helpful }: { kind: "reviews" | "questions"; id: string; helpful: number }) {
+  const [count, setCount] = useState(helpful)
+  const [voted, setVoted] = useState(false)
+  const [busy, setBusy] = useState(false)
+
+  async function vote() {
+    if (voted || busy) return
+    setBusy(true)
+    try {
+      const res = await apiFetch<{ helpful: number }>(`/api/${kind}/${id}/helpful`, { method: "POST" })
+      setCount(res.helpful)
+      setVoted(true)
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "Could not record your vote")
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <Button variant="ghost" size="sm" className={cn("h-7 text-xs", voted ? "text-primary" : "text-muted-foreground")} onClick={vote} disabled={busy || voted} aria-pressed={voted}>
+      <ThumbsUp className="mr-1 size-3" />
+      Helpful{count ? ` (${count})` : ""}
+    </Button>
+  )
+}
+
 function ReviewCard({ review }: { review: Review }) {
   return (
     <Card className="transition-all duration-200 hover:shadow-sm">
@@ -121,19 +165,35 @@ function ReviewCard({ review }: { review: Review }) {
         <h4 className="font-medium text-foreground">{review.title}</h4>
         <p className="text-base leading-relaxed text-muted-foreground">{review.body}</p>
         <div className="flex items-center gap-3 pt-1">
-          <Button variant="ghost" size="sm" className="h-8 text-xs text-muted-foreground">
-            <ThumbsUp className="mr-1.5 size-3" />
-            Helpful{review.helpful ? ` (${review.helpful})` : ""}
-          </Button>
+          <HelpfulButton kind="reviews" id={review.id} helpful={review.helpful ?? 0} />
         </div>
       </CardContent>
     </Card>
   )
 }
 
-function WriteReviewForm() {
+function WriteReviewForm({ productId }: { productId: string }) {
   const [rating, setRating] = useState(0)
   const [hoveredRating, setHoveredRating] = useState(0)
+  const [title, setTitle] = useState("")
+  const [body, setBody] = useState("")
+  const [submitting, setSubmitting] = useState(false)
+  const goSignIn = useAuthRedirect()
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (rating === 0) { toast.error("Choose a star rating first."); return }
+    setSubmitting(true)
+    try {
+      await apiFetch("/api/reviews", { method: "POST", body: { productId, rating, title, body } })
+      toast.success("Review submitted", { description: "Thanks! It will appear once our team approves it." })
+      setRating(0); setTitle(""); setBody("")
+    } catch (error) {
+      handleFormError(error, "Could not submit your review.", goSignIn)
+    } finally {
+      setSubmitting(false)
+    }
+  }
 
   return (
     <Card>
@@ -169,15 +229,20 @@ function WriteReviewForm() {
             ))}
           </div>
         </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="review-title">Review Title</Label>
-          <Input id="review-title" placeholder="Summarize your experience" />
-        </div>
-        <div className="flex flex-col gap-2">
-          <Label htmlFor="review-body">Your Review</Label>
-          <Textarea id="review-body" placeholder="What did you like or dislike? What did you use this product for?" rows={4} />
-        </div>
-        <Button className="self-start">Submit Review</Button>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="review-title">Review Title</Label>
+            <Input id="review-title" placeholder="Summarize your experience" required minLength={2} maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} disabled={submitting} />
+          </div>
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="review-body">Your Review</Label>
+            <Textarea id="review-body" placeholder="What did you like or dislike? What did you use this product for?" rows={4} required minLength={8} maxLength={4000} value={body} onChange={(e) => setBody(e.target.value)} disabled={submitting} />
+          </div>
+          <Button type="submit" className="self-start" disabled={submitting || rating === 0}>
+            {submitting ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+            Submit Review
+          </Button>
+        </form>
       </CardContent>
     </Card>
   )
@@ -211,24 +276,30 @@ function QuestionCard({ question }: { question: ProductQuestion }) {
           </div>
         )}
         <div className="flex items-center gap-3 ml-11">
-          <Button variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground">
-            <ThumbsUp className="mr-1 size-3" />
-            Helpful ({question.helpful})
-          </Button>
+          <HelpfulButton kind="questions" id={question.id} helpful={question.helpful} />
         </div>
       </CardContent>
     </Card>
   )
 }
 
-function AskQuestionForm() {
+function AskQuestionForm({ productId }: { productId: string }) {
   const [questionText, setQuestionText] = useState("")
-  function handleSubmit(e: React.FormEvent) {
+  const [submitting, setSubmitting] = useState(false)
+  const goSignIn = useAuthRedirect()
+
+  async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setQuestionText("")
-    toast.success("Question submitted", {
-      description: "We'll notify you when your question is answered.",
-    })
+    setSubmitting(true)
+    try {
+      await apiFetch("/api/questions", { method: "POST", body: { productId, question: questionText } })
+      toast.success("Question submitted", { description: "It now appears below. We'll notify you when it's answered." })
+      setQuestionText("")
+    } catch (error) {
+      handleFormError(error, "Could not submit your question.", goSignIn)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -245,8 +316,14 @@ function AskQuestionForm() {
             onChange={(e) => setQuestionText(e.target.value)}
             rows={3}
             required
+            minLength={4}
+            maxLength={1000}
+            disabled={submitting}
           />
-          <Button type="submit" className="self-start">Submit Question</Button>
+          <Button type="submit" className="self-start" disabled={submitting || questionText.trim().length < 4}>
+            {submitting ? <Loader2 className="mr-2 size-4 animate-spin" /> : null}
+            Submit Question
+          </Button>
         </form>
       </CardContent>
     </Card>
@@ -306,9 +383,7 @@ export function ProductTabs({ product, specs, reviews, questions }: ProductTabsP
         <TabsTrigger value="description">Description</TabsTrigger>
         <TabsTrigger value="specs">Specifications</TabsTrigger>
         <TabsTrigger value="reviews">Reviews ({product.reviewCount.toLocaleString()})</TabsTrigger>
-        {questions && questions.length > 0 && (
-          <TabsTrigger value="qa">Q&A ({questions.length})</TabsTrigger>
-        )}
+        <TabsTrigger value="qa">Q&A ({questions?.length ?? 0})</TabsTrigger>
       </TabsList>
 
       <TabsContent value="description" className="mt-4">
@@ -405,24 +480,28 @@ export function ProductTabs({ product, specs, reviews, questions }: ProductTabsP
             </p>
           )}
 
-          <WriteReviewForm />
+          <WriteReviewForm productId={product.id} />
         </div>
       </TabsContent>
 
-      {questions && questions.length > 0 && (
-        <TabsContent value="qa" className="mt-4">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <MessageCircle className="size-4" />
-              <span>{questions.length} questions about this product</span>
-            </div>
-            {questions.map((q) => (
-              <QuestionCard key={q.id} question={q} />
-            ))}
-            <AskQuestionForm />
-          </div>
-        </TabsContent>
-      )}
+      <TabsContent value="qa" className="mt-4">
+        <div className="flex flex-col gap-4">
+          {questions && questions.length > 0 ? (
+            <>
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <MessageCircle className="size-4" />
+                <span>{questions.length} questions about this product</span>
+              </div>
+              {questions.map((q) => (
+                <QuestionCard key={q.id} question={q} />
+              ))}
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">No questions yet — be the first to ask.</p>
+          )}
+          <AskQuestionForm productId={product.id} />
+        </div>
+      </TabsContent>
     </Tabs>
   )
 }

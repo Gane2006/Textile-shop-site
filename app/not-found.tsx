@@ -7,12 +7,14 @@ import { listActiveProducts } from "@/lib/repositories/catalog"
 import { CartProvider } from "@/context/cart-context"
 import { WishlistProvider } from "@/context/wishlist-context"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { CurrencyProvider } from "@/components/currency-provider"
 
 export default async function NotFound() {
   const popular = (await listActiveProducts().catch(() => []))
     .sort((a, b) => b.rating - a.rating)
     .slice(0, 4)
   return (
+    <CurrencyProvider>
     <CartProvider>
       <WishlistProvider>
         <TooltipProvider>
@@ -73,5 +75,6 @@ export default async function NotFound() {
         </TooltipProvider>
       </WishlistProvider>
     </CartProvider>
+    </CurrencyProvider>
   )
 }
