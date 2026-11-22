@@ -112,9 +112,9 @@ export function MobileStickyCart({ product, visible, selectedSizeLabel, sizeSele
     setTimeout(() => setAddedToCart(false), 2000)
   }, [product, selectedSizeLabel, sizeSelectorId, addItem, selectedVariants])
 
-  if (!visible || product.stock === 0) return null
-
   const { formatUsdCents } = useCurrency()
+
+  if (!visible || product.stock === 0) return null
   const displayCents = Math.round((product.salePrice ?? product.price) * 100)
   const priceCents = Math.round(product.price * 100)
   const priceText = formatUsdCents(displayCents)

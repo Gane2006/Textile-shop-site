@@ -9,6 +9,7 @@ import { VariantSelector } from "@/components/storefront/variant-selector"
 import { SizeGuideDialog } from "@/components/storefront/size-guide-dialog"
 import { PdpStickyWrapper } from "@/components/storefront/pdp-sticky-wrapper"
 import { NotifyMeForm } from "@/components/storefront/notify-me-form"
+import { FitScorePanel } from "@/components/storefront/fit-score-panel"
 
 import { Truck, RotateCcw, Shield } from "lucide-react"
 import { DeliveryEstimate } from "@/components/storefront/delivery-estimate"
@@ -97,6 +98,9 @@ export function PdpClient({ product }: PdpClientProps) {
           <VariantSelector variants={sizeVariants} type="size" onSelectionChange={(id) => setSelectedSize(id)} />
         </div>
       )}
+
+      {/* Fit Passport score */}
+      <FitScorePanel productId={product.id} />
 
       {/* Low stock */}
       {product.stock > 0 && product.stock <= 15 && (
