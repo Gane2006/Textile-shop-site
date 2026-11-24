@@ -3,18 +3,34 @@
 import * as React from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { BellRing } from "lucide-react"
+import { useRouter } from "next/navigation"
+import { BellRing, Loader2, Pencil, Trash2 } from "lucide-react"
+import { toast } from "sonner"
 
+import { apiFetch, ApiError } from "@/lib/client-api"
 import { formatMoney } from "@/lib/money"
 import { DataTable, type DataTableColumn } from "@/components/admin/data-table"
+import { ProductFormDialog, type CategoryOption } from "@/components/admin/product-form-dialog"
 import { StatusPill } from "@/components/admin/status-pill"
 import { StockEditor } from "@/components/admin/stock-editor"
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog"
 
 export type ProductRow = {
   id: string
   name: string
   slug: string
   sku: string
+  categoryId: string
+  brand: string
+  description: string
   image: string
   priceCents: number
   salePriceCents: number | null
@@ -35,7 +51,27 @@ function StockChip({ stock }: { stock: number }) {
   return null
 }
 
-export function ProductsTable({ rows }: { rows: ProductRow[] }) {
+export function ProductsTable({ rows, categories }: { rows: ProductRow[]; categories: CategoryOption[] }) {
+  const router = useRouter()
+  const [editing, setEditing] = React.useState<ProductRow | null>(null)
+  const [deleting, setDeleting] = React.useState<ProductRow | null>(null)
+  const [deletingBusy, setDeletingBusy] = React.useState(false)
+
+  async function deleteProduct() {
+    if (!deleting) return
+    setDeletingBusy(true)
+    try {
+      await apiFetch<{ ok: true }>(`/api/admin/products/${deleting.id}`, { method: "DELETE" })
+      toast.success("Product deleted", { description: `${deleting.sku} was removed from the catalogue.` })
+      setDeleting(null)
+      router.refresh()
+    } catch (error) {
+      toast.error(error instanceof ApiError ? error.message : "Could not delete this product")
+    } finally {
+      setDeletingBusy(false)
+    }
+  }
+
   const columns = React.useMemo<DataTableColumn<ProductRow>[]>(
     () => [
       {
@@ -138,9 +174,78 @@ export function ProductsTable({ rows }: { rows: ProductRow[] }) {
             <span className="text-xs text-muted-foreground">—</span>
           ),
       },
+      {
+        key: "actions",
+        header: <span className="sr-only">Actions</span>,
+        align: "right",
+        cell: (row) => (
+          <div className="flex justify-end gap-1">
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              aria-label={`Edit ${row.name}`}
+              title="Edit product"
+              onClick={() => setEditing(row)}
+            >
+              <Pencil className="size-3" aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              size="icon-xs"
+              variant="ghost"
+              aria-label={`Delete ${row.name}`}
+              title="Delete product"
+              onClick={() => setDeleting(row)}
+            >
+              <Trash2 className="size-3 text-destructive" aria-hidden="true" />
+            </Button>
+          </div>
+        ),
+      },
     ],
     [],
   )
 
-  return <DataTable rows={rows} columns={columns} getRowId={(row) => row.id} caption="Products and stock levels" pageSize={25} initialSort={{ key: "name", dir: "asc" }} />
+  return (
+    <>
+      <DataTable rows={rows} columns={columns} getRowId={(row) => row.id} caption="Products and stock levels" pageSize={25} initialSort={{ key: "name", dir: "asc" }} />
+
+      {editing && (
+        <ProductFormDialog
+          key={editing.id}
+          categories={categories}
+          product={editing}
+          open
+          onOpenChange={(next) => { if (!next) setEditing(null) }}
+        />
+      )}
+
+      <Dialog open={deleting !== null} onOpenChange={(next) => { if (!deletingBusy && !next) setDeleting(null) }}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="font-heading text-base font-semibold">Delete this product?</DialogTitle>
+            <DialogDescription>
+              {deleting
+                ? `${deleting.name} (${deleting.sku}) will be permanently removed from the catalogue.`
+                : "This product will be permanently removed."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-lg bg-destructive/10 p-3 text-xs leading-relaxed text-destructive">
+            Variants, reviews, questions, wishlists, reservations and notify requests are removed with it. Any cart items
+            containing this product are cleared too. Order history is preserved.
+          </div>
+          <DialogFooter>
+            <Button type="button" variant="destructive" onClick={deleteProduct} disabled={deletingBusy}>
+              {deletingBusy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
+              Delete product
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => setDeleting(null)} disabled={deletingBusy}>
+              Cancel
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  )
 }

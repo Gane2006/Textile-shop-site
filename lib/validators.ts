@@ -185,6 +185,9 @@ export const adminProductCreateSchema = z.object({
     .refine((value) => /^https?:\/\//i.test(value) || value.startsWith("/"), "Use an http(s) URL or a site-root path."),
 })
 
+/** Editing sends the same complete payload as creating; the route owns uniqueness checks. */
+export const adminProductUpdateSchema = adminProductCreateSchema
+
 export const adminDiscountUpsertSchema = z.object({
   id: z.string().max(64).optional(),
   code: z.string().min(2).max(40).regex(/^[A-Za-z0-9_-]+$/, "Letters, numbers, dash and underscore only"),

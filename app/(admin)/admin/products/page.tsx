@@ -73,6 +73,9 @@ export default async function AdminProductsPage({
         name: true,
         slug: true,
         sku: true,
+        categoryId: true,
+        brand: true,
+        description: true,
         image: true,
         priceCents: true,
         salePriceCents: true,
@@ -100,6 +103,9 @@ export default async function AdminProductsPage({
     name: product.name,
     slug: product.slug,
     sku: product.sku,
+    categoryId: product.categoryId,
+    brand: product.brand,
+    description: product.description,
     image: product.image,
     priceCents: product.priceCents,
     salePriceCents: product.salePriceCents,
@@ -189,7 +195,7 @@ export default async function AdminProductsPage({
         )
       ) : (
         <>
-          <ProductsTable rows={rows} />
+          <ProductsTable rows={rows} categories={categories} />
           {pageCount > 1 && (
             <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
               <span>Page {filters.page} of {pageCount} · {total} products</span>
