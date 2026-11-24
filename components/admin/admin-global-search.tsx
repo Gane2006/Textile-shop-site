@@ -26,16 +26,31 @@ export function AdminGlobalSearch() {
   const [error, setError] = React.useState<string | null>(null)
   const boxRef = React.useRef<HTMLDivElement>(null)
 
-  React.useEffect(() => {
-    const q = query.trim()
+  function updateQuery(next: string) {
+    setQuery(next)
+    setOpen(true)
+    const q = next.trim()
     if (q.length < 2) {
       setResults([])
       setError(null)
       setLoading(false)
-      return
+    } else {
+      setLoading(true)
     }
+  }
+
+  function resetQuery() {
+    setQuery("")
+    setResults([])
+    setError(null)
+    setLoading(false)
+    setOpen(false)
+  }
+
+  React.useEffect(() => {
+    const q = query.trim()
+    if (q.length < 2) return
     let active = true
-    setLoading(true)
     const timer = setTimeout(() => {
       apiFetch<SearchResponse>(`/api/admin/search?q=${encodeURIComponent(q)}`)
         .then((data) => {
@@ -71,10 +86,7 @@ export function AdminGlobalSearch() {
       <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
       <Input
         value={query}
-        onChange={(event) => {
-          setQuery(event.target.value)
-          setOpen(true)
-        }}
+        onChange={(event) => updateQuery(event.target.value)}
         onFocus={() => setOpen(true)}
         onKeyDown={(event) => {
           if (event.key === "Escape") setOpen(false)
@@ -96,10 +108,7 @@ export function AdminGlobalSearch() {
                 <li key={`${result.kind}-${result.id}`} role="option" aria-selected={false}>
                   <Link
                     href={result.href}
-                    onClick={() => {
-                      setOpen(false)
-                      setQuery("")
-                    }}
+                    onClick={resetQuery}
                     className={cn("flex items-center gap-3 px-3 py-2.5 text-sm transition-colors hover:bg-muted")}
                   >
                     <span className="w-16 shrink-0 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">{result.kind}</span>

@@ -16,6 +16,11 @@ export const dynamic = "force-dynamic"
 const STATUSES = ["all", "requested", "approved", "in_transit", "received", "refunded", "denied", "completed"] as const
 const SLA_MS = 48 * 3_600_000
 
+/** Request-scoped clock helper: the page is force-dynamic, so this is computed once per render. */
+function slaCutoffDate(): Date {
+  return new Date(Date.now() - SLA_MS)
+}
+
 type RmaLine = {
   name: string
   quantity: number
@@ -37,7 +42,7 @@ export default async function AdminReturnsPage({
   const params = await searchParams
   const current = (STATUSES as readonly string[]).includes(params.status ?? "") ? params.status! : "all"
   const query = (params.q ?? "").trim().slice(0, 100)
-  const slaCutoff = new Date(Date.now() - SLA_MS)
+  const slaCutoff = slaCutoffDate()
 
   const where: Prisma.ReturnRequestWhereInput = {}
   if (current !== "all") where.status = current

@@ -36,6 +36,30 @@ export type OrderRow = {
 
 const BULK_STATUSES = ["pending", "processing", "shipped", "delivered"] as const
 
+function SortHeader({
+  label,
+  href,
+  active,
+  dir,
+}: {
+  label: string
+  href: string
+  active: boolean
+  dir: OrderFilters["dir"]
+}) {
+  const Icon = !active ? ChevronsUpDown : dir === "asc" ? ArrowUp : ArrowDown
+  return (
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      aria-label={`Sort by ${label}${active ? `, currently ${dir}ending` : ""}`}
+    >
+      {label}
+      <Icon className={cn("size-3", !active && "opacity-50")} aria-hidden="true" />
+    </Link>
+  )
+}
+
 export function OrdersTable({
   rows,
   filters,
@@ -69,21 +93,6 @@ export function OrdersTable({
   function sortUrl(key: OrderSort): string {
     const nextDir = filters.sort === key && filters.dir === "asc" ? "desc" : "asc"
     return `/admin/orders${ordersQuery(filters, { sort: key, dir: nextDir, page: 1 })}`
-  }
-
-  function SortHeader({ label, sortKey }: { label: string; sortKey: OrderSort }) {
-    const active = filters.sort === sortKey
-    const Icon = !active ? ChevronsUpDown : filters.dir === "asc" ? ArrowUp : ArrowDown
-    return (
-      <Link
-        href={sortUrl(sortKey)}
-        className="inline-flex items-center gap-1 rounded px-1 py-0.5 transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-        aria-label={`Sort by ${label}${active ? `, currently ${filters.dir}ending` : ""}`}
-      >
-        {label}
-        <Icon className={cn("size-3", !active && "opacity-50")} aria-hidden="true" />
-      </Link>
-    )
   }
 
   async function applyBulk() {
@@ -166,13 +175,21 @@ export function OrdersTable({
                   aria-label={someChecked ? "Select all orders on this page (some selected)" : "Select all orders on this page"}
                 />
               </TableHead>
-              <TableHead><SortHeader label="Order" sortKey="order" /></TableHead>
-              <TableHead><SortHeader label="Placed" sortKey="date" /></TableHead>
+              <TableHead>
+                <SortHeader label="Order" href={sortUrl("order")} active={filters.sort === "order"} dir={filters.dir} />
+              </TableHead>
+              <TableHead>
+                <SortHeader label="Placed" href={sortUrl("date")} active={filters.sort === "date"} dir={filters.dir} />
+              </TableHead>
               <TableHead>Customer</TableHead>
               <TableHead>Payment</TableHead>
-              <TableHead><SortHeader label="Status" sortKey="status" /></TableHead>
+              <TableHead>
+                <SortHeader label="Status" href={sortUrl("status")} active={filters.sort === "status"} dir={filters.dir} />
+              </TableHead>
               <TableHead className="text-right">Items</TableHead>
-              <TableHead className="text-right"><SortHeader label="Total" sortKey="total" /></TableHead>
+              <TableHead className="text-right">
+                <SortHeader label="Total" href={sortUrl("total")} active={filters.sort === "total"} dir={filters.dir} />
+              </TableHead>
               <TableHead className="w-8"><span className="sr-only">Open</span></TableHead>
             </TableRow>
           </TableHeader>

@@ -25,10 +25,16 @@ export function TeamRoleSelect({
 }) {
   const router = useRouter()
   const [roleValue, setRoleValue] = React.useState<Role>(role)
+  const [lastRole, setLastRole] = React.useState<Role>(role)
   const [confirming, setConfirming] = React.useState(false)
   const [busy, setBusy] = React.useState(false)
 
-  React.useEffect(() => setRoleValue(role), [role])
+  // React-sanctioned render-time sync after a successful role change and refresh.
+  if (lastRole !== role) {
+    setLastRole(role)
+    setRoleValue(role)
+    setConfirming(false)
+  }
 
   const dirty = roleValue !== role
   const isRevoke = roleValue === "customer"

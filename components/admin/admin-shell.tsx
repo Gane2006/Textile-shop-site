@@ -29,8 +29,13 @@ export function AdminShell({
   const pathname = usePathname()
   const router = useRouter()
   const [mobileOpen, setMobileOpen] = React.useState(false)
+  const [lastPathname, setLastPathname] = React.useState(pathname)
 
-  React.useEffect(() => setMobileOpen(false), [pathname])
+  // React-sanctioned render-time sync: close the mobile sheet when navigation changes.
+  if (lastPathname !== pathname) {
+    setLastPathname(pathname)
+    setMobileOpen(false)
+  }
 
   async function signOut() {
     await apiFetch("/api/auth/logout", { method: "POST" }).catch(() => undefined)
