@@ -69,7 +69,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+[data-invoice] {
+  background: #fff;
+}
+
 @media print {
+  @page {
+    margin: 16mm;
+  }
+
   [data-admin-sidebar],
   [data-admin-topbar],
   [data-print-hide] {
@@ -86,8 +94,25 @@
   }
 
   [data-invoice] {
+    padding: 0 !important;
     box-shadow: none !important;
-    ring: 0 !important;
-    border: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+    max-width: none !important;
+  }
+
+  [data-invoice] *,
+  [data-invoice] th,
+  [data-invoice] td {
+    color: #000 !important;
+    background: transparent !important;
+  }
+
+  [data-invoice] a {
+    text-decoration: none !important;
+  }
+
+  [data-invoice] tr {
+    break-inside: avoid;
   }
 }
