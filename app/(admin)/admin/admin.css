@@ -1,0 +1,93 @@
+/* Ember Ops — scoped to the admin route group. No storefront styles changed. */
+
+:root {
+  --admin-sidebar: oklch(0.22 0.02 50);
+  --admin-sidebar-deep: oklch(0.18 0.018 50);
+  --admin-sidebar-fg: oklch(0.96 0.008 80);
+  --admin-sidebar-muted: oklch(0.76 0.02 75);
+  --admin-sidebar-accent: oklch(0.78 0.13 55);
+  --admin-sidebar-ring: oklch(0.82 0.12 60);
+}
+
+[data-admin-shell] {
+  background: var(--background);
+}
+
+[data-admin-sidebar] {
+  background: var(--admin-sidebar);
+  color: var(--admin-sidebar-fg);
+}
+
+[data-admin-sidebar] [data-admin-nav-link] {
+  color: var(--admin-sidebar-muted);
+}
+
+[data-admin-sidebar] [data-admin-nav-link]:hover {
+  background: oklch(1 0 0 / 8%);
+  color: var(--admin-sidebar-fg);
+}
+
+[data-admin-sidebar] [data-admin-nav-link][aria-current="page"] {
+  background: oklch(1 0 0 / 12%);
+  color: var(--admin-sidebar-accent);
+  box-shadow: inset 2px 0 0 var(--admin-sidebar-accent);
+}
+
+[data-admin-sidebar] :focus-visible,
+[data-admin-topbar] :focus-visible {
+  outline: 2px solid var(--admin-sidebar-ring);
+  outline-offset: 2px;
+}
+
+[data-admin-table] {
+  font-size: 13px;
+}
+
+[data-admin-table] th {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+
+[data-admin-table] td,
+[data-admin-table] th {
+  border-bottom: 1px solid var(--border);
+}
+
+[data-admin-table] tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+[data-admin-number] {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-heading);
+}
+
+[data-admin-mono] {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  [data-admin-sidebar],
+  [data-admin-topbar],
+  [data-print-hide] {
+    display: none !important;
+  }
+
+  [data-admin-shell],
+  [data-admin-main] {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #fff !important;
+    color: #000 !important;
+    max-width: none !important;
+  }
+
+  [data-invoice] {
+    box-shadow: none !important;
+    ring: 0 !important;
+    border: 0 !important;
+  }
+}
