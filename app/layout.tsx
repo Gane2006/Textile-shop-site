@@ -22,11 +22,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Ember — Fashion & Lifestyle",
-    template: "%s | Ember",
+    default: "Lakshimi Textiles — Everyday Essentials",
+    template: "%s | Lakshimi Textiles",
   },
   description:
-    "A complete Next.js e-commerce starter with storefront, checkout, customer accounts, and admin panel — 31 screens ready to customize.",
+    "Everyday essentials measured, not modelled. Per-size fit scores from your Fit Passport, honest confidence bands, and free fit exchanges — 30-day returns on everything.",
 }
 
 export default function RootLayout({

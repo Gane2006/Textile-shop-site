@@ -37,7 +37,7 @@ function emptyForm(categories: CategoryOption[]): FormState {
     name: "",
     sku: "",
     categoryId: categories[0]?.id ?? "",
-    brand: "Ember",
+    brand: "Lakshimi Textiles",
     price: "",
     salePrice: "",
     stock: "0",

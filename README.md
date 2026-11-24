@@ -20,7 +20,7 @@ Everything runs on local seed data in `data/seed.ts`, so it works the moment you
 
 ## What's not included
 
-This starter includes a working storefront, checkout, customer accounts and the Ember Ops admin console backed by Prisma + SQLite. The following are deliberately out of scope:
+This starter includes a working storefront, checkout, customer accounts and the Lakshimi Textiles Ops admin console backed by Prisma + SQLite. The following are deliberately out of scope:
 
 - Discount CRUD and product-status/category-management screens (validators exist; no admin API yet)
 - Email retry and outbox purge endpoints, webhook retry, and answering customer questions from the admin console (documented in the relevant System/Q&A panels)
@@ -50,7 +50,7 @@ npm test           # Vitest unit tests
 npm run test:e2e   # Playwright smoke tests (needs a running production build)
 ```
 
-## Ember Ops admin console
+## Lakshimi Textiles Ops admin console
 
 All admin pages live under `/admin` behind `requireRole("staff", "admin")`. Signed-out visitors are redirected to sign-in, and signed-in customers receive a real **HTTP 403** via Next's `forbidden()` interrupt. The Team page is admin-only and its navigation link is hidden for staff.
 
@@ -76,6 +76,8 @@ Change or disable these before any non-local deployment.
 
 Every state-changing admin request must include `X-Requested-With: ember-fetch` and a matching `Origin`; the shared `apiFetch` helper adds both automatically. Raw `fetch`/Postman calls without them are rejected with 403 by design. CSV exports live at `/api/admin/orders/export` and `/api/admin/newsletter/export` and use the same role guards.
 
+The rebrand keeps demo email domains and internal identifiers (`ember_auth`, `ember_cart`, `ember-fetch`, `EMBER_DEV_PAYMENTS`, and the package name) unchanged so sessions, role guards and local setup keep working.
+
 Money is stored and transported as integer minor units; `formatMoney` and `roundHalfUp` in `lib/money.ts` are the only formatting/rounding edges. Validation uses the zod schemas in `lib/validators.ts`.
 
 ## Stack
@@ -89,7 +91,7 @@ Money is stored and transported as integer minor units; `formatMoney` and `round
 
 - **Products and categories:** edit `data/seed.ts`, or replace it with calls to your own API.
 - **Brand colors and fonts:** edit the tokens in `app/globals.css`.
-- **Store name:** the demo store is called "Ember". Search for it in `components/layout` to rename.
+- **Store name:** the demo store is called "Lakshimi Textiles". Update `components/layout/brand-logo.tsx`, `app/layout.tsx` and `public/brand/` to change the mark, favicon or wordmark.
 
 ## Images
 

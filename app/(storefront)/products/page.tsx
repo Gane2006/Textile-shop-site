@@ -4,7 +4,7 @@ import { listActiveProducts } from "@/lib/repositories/catalog"
 
 export const metadata: Metadata = {
   title: "All Products",
-  description: "Browse the full Ember catalog — apparel, footwear and accessories with live stock and fit guidance.",
+  description: "Browse the full Lakshimi Textiles catalog — apparel, footwear and accessories with live stock and fit guidance.",
 }
 
 interface ProductsPageProps {

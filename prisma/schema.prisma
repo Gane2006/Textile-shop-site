@@ -1,4 +1,4 @@
-// Ember — production data model
+// Lakshimi Textiles — production data model
 // Dev/test: SQLite (file). Production: point DATABASE_URL at Postgres and switch
 // the provider below to "postgresql" (see docs/ADR-001.md). All money is stored as
 // integer minor units (cents). No floats anywhere in the money path.

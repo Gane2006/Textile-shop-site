@@ -66,7 +66,7 @@ export async function createExchangeLabel(input: {
           zip: input.toZip,
           country: input.toCountry,
         },
-        address_to: { name: "Ember Returns Center", street1: "1 Commerce Park", city: "Edison", state: "NJ", zip: "08817", country: "US" },
+        address_to: { name: "Lakshimi Textiles Returns Center", street1: "1 Commerce Park", city: "Edison", state: "NJ", zip: "08817", country: "US" },
         parcels: [{ length: "10", width: "8", height: "4", distance_unit: "in", weight: String(Math.max(1, Math.round(input.parcelWeightGrams / 28.35))), mass_unit: "oz" }],
         async: false,
         shipment_date: new Date().toISOString().slice(0, 10),

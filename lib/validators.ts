@@ -171,7 +171,7 @@ export const adminProductCreateSchema = z.object({
     .max(64)
     .regex(/^[A-Za-z0-9._-]+$/, "SKU may only use letters, numbers, dot, dash and underscore."),
   categoryId: z.string().min(1, "Choose a category.").max(64),
-  brand: z.string().trim().min(1).max(80).default("Ember"),
+  brand: z.string().trim().min(1).max(80).default("Lakshimi Textiles"),
   priceCents: z.number().int().min(0).max(100_000_000),
   salePriceCents: z.number().int().min(0).max(100_000_000).nullable().optional(),
   stock: z.number().int().min(0).max(1_000_000).default(0),

@@ -95,7 +95,7 @@ const rawProducts = [
     rating: 4.5, reviewCount: 842, createdAt: "2026-03-15",
   },
   {
-    id: "prod-002", name: "Essential Crew Tee", slug: "essential-crew-tee", brand: "Ember Essentials",
+    id: "prod-002", name: "Essential Crew Tee", slug: "essential-crew-tee", brand: "Lakshimi Textiles Essentials",
     description: "The everyday crew-neck tee in heavyweight organic cotton. Built to last.",
     longDescription: "Our Essential Crew Tee is the foundation of any well-built wardrobe. Cut from 220gsm organic cotton jersey, it has the weight and drape of a premium garment without the premium price tag.\n\nThe fit is contemporary — not too slim, not too boxy — with a reinforced crew neck that holds its shape wash after wash. Triple-stitched hems and side seams ensure this tee outlasts the competition.\n\nAvailable in core colorways that pair with everything. Buy one, or buy the set. At this price point, there's no reason not to stock up.",
     features: ["220gsm organic cotton jersey", "Reinforced crew neckline", "Triple-stitched hems", "Pre-shrunk fabric", "GOTS certified organic", "Relaxed contemporary fit"],
@@ -248,7 +248,7 @@ const rawProducts = [
     rating: 4.8, reviewCount: 320, createdAt: "2026-03-20",
   },
   {
-    id: "prod-009", name: "Merino V-Neck Sweater", slug: "merino-v-neck-sweater", brand: "Ember Essentials",
+    id: "prod-009", name: "Merino V-Neck Sweater", slug: "merino-v-neck-sweater", brand: "Lakshimi Textiles Essentials",
     description: "A fine-gauge merino wool sweater with a classic V-neck and ribbed trims.",
     longDescription: "Spun from extra-fine 18.5-micron merino wool, this V-neck sweater is soft enough to wear against the skin. The fine gauge creates a smooth, refined surface that layers seamlessly under blazers.\n\nRibbed cuffs, hem, and neckline provide structure and shape retention. The relaxed fit accommodates a shirt underneath without adding bulk.\n\nMerino naturally regulates temperature and resists odor, making this sweater a year-round layering piece that earns its place in your rotation.",
     features: ["18.5-micron extra-fine merino", "Fine-gauge knit construction", "Classic V-neck silhouette", "Ribbed cuffs and hem", "Naturally temperature-regulating", "Machine washable wool"],
@@ -314,7 +314,7 @@ const rawProducts = [
     rating: 4.8, reviewCount: 560, createdAt: "2026-03-25",
   },
   {
-    id: "prod-012", name: "Ribbed Tank Top", slug: "ribbed-tank-top", brand: "Ember Essentials",
+    id: "prod-012", name: "Ribbed Tank Top", slug: "ribbed-tank-top", brand: "Lakshimi Textiles Essentials",
     description: "A versatile ribbed tank in soft cotton-modal blend. Your go-to layering piece.",
     longDescription: "This ribbed tank is the invisible hero of your wardrobe. The cotton-modal blend gives it a silky hand feel that sits beautifully under blazers, cardigans, and on its own.\n\nThe fine rib knit provides gentle structure without restriction. A slightly scooped neckline and slim fit create a clean, modern silhouette that works for every body type.\n\nAt this price, it's practically a refill purchase. Stock up in every core color.",
     features: ["60% cotton, 40% modal blend", "Fine rib knit construction", "Scooped neckline", "Slim fit through torso", "Flatlock seams", "Pre-shrunk"],
@@ -488,7 +488,7 @@ const rawProducts = [
     rating: 4.6, reviewCount: 510, createdAt: "2026-06-01",
   },
   {
-    id: "prod-020", name: "Cotton Poplin Shirt", slug: "cotton-poplin-shirt", brand: "Ember Essentials",
+    id: "prod-020", name: "Cotton Poplin Shirt", slug: "cotton-poplin-shirt", brand: "Lakshimi Textiles Essentials",
     description: "A crisp cotton poplin shirt with a relaxed fit and curved hem.",
     longDescription: "A wardrobe essential that earns its name. This poplin shirt is cut from tightly woven long-staple cotton that feels crisp and smooth against the skin.\n\nThe relaxed fit provides room through the shoulders and body without looking baggy. A curved hem sits neatly over trousers or tucked into high-waisted skirts.\n\nDouble-button cuffs that roll neatly to the elbow and a concealed button placket add refined details to an everyday staple.",
     features: ["Long-staple cotton poplin", "Relaxed fit", "Curved hem", "Double-button cuffs", "Concealed button placket", "Chest pocket"],

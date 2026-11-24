@@ -4,7 +4,7 @@ import { ContentShell } from "@/lib/content-page"
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "What Ember collects, what we never see (raw body measurements), how long we keep it, and the buttons to export or erase everything in your account.",
+  description: "What Lakshimi Textiles collects, what we never see (raw body measurements), how long we keep it, and the buttons to export or erase everything in your account.",
 }
 
 export default function PrivacyPage() {

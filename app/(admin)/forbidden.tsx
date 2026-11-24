@@ -11,7 +11,7 @@ export default function AdminForbidden() {
           <ShieldX className="size-6" aria-hidden="true" />
         </span>
         <p className="mt-4 text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">403 · Restricted</p>
-        <h1 className="mt-1 font-heading text-2xl font-semibold">Ember staff only</h1>
+        <h1 className="mt-1 font-heading text-2xl font-semibold">Lakshimi Textiles staff only</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Your account is signed in but does not have staff access. Ask an administrator to grant you a staff role if you should see this area.
         </p>

@@ -11,7 +11,7 @@ export function QuestionDraft({ author, question }: { author: string; question: 
 
   // There is no admin answer endpoint in this API, so staff get an honest,
   // read-only draft they can copy into the support inbox.
-  const draft = `Hi ${author},\n\nThanks for asking about: ${question}\n\nThanks for reaching out — we'll follow up with the sizing and fit details shortly.\n\n— Ember Support`
+  const draft = `Hi ${author},\n\nThanks for asking about: ${question}\n\nThanks for reaching out — we'll follow up with the sizing and fit details shortly.\n\n— Lakshimi Textiles Support`
 
   async function copy() {
     try {

@@ -302,5 +302,5 @@ export async function sendReceiptEmail(orderId: string) {
       <strong style="font-size:16px">Total ${total}</strong></p>
       <p style="color:#666;font-size:12px">Fit Guarantee: ${order.fitGuarantee ? "included — your first size exchange ships free" : "not included"}. Track your order at <a href="${escapeHtml(process.env.NEXT_PUBLIC_APP_URL ?? "")}/account/orders">your account</a>.</p>
     </div>`
-  await sendEmail({ to: order.email, subject: `Your Ember order ${order.orderNumber} is confirmed`, html, text: `Order ${order.orderNumber} confirmed. Total ${total}. Track at /account/orders.` })
+  await sendEmail({ to: order.email, subject: `Your Lakshimi Textiles order ${order.orderNumber} is confirmed`, html, text: `Order ${order.orderNumber} confirmed. Total ${total}. Track at /account/orders.` })
 }

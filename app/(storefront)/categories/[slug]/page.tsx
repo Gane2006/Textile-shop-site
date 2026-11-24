@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   return {
     title: category.name,
     description: category.description,
-    openGraph: { title: `${category.name} — Ember`, description: category.description },
+    openGraph: { title: `${category.name} — Lakshimi Textiles`, description: category.description },
   }
 }
 

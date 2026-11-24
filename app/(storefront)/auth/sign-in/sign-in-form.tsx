@@ -56,7 +56,7 @@ export function SignInForm() {
           </Button>
         </form>
         <p className="mt-4 text-center text-sm text-muted-foreground">
-          New to Ember?{" "}
+          New to Lakshimi Textiles?{" "}
           <Link href="/auth/sign-up" className="font-medium text-foreground hover:underline">Create an account</Link>
         </p>
       </CardContent>

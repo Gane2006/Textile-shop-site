@@ -270,7 +270,7 @@ function QuestionCard({ question }: { question: ProductQuestion }) {
         {question.answer && (
           <div className="ml-11 rounded-lg bg-muted/50 p-3">
             <div className="mb-1 flex items-center gap-2">
-              <Badge variant="secondary" className="text-xs">Ember Support</Badge>
+              <Badge variant="secondary" className="text-xs">Lakshimi Textiles Support</Badge>
             </div>
             <p className="text-sm text-muted-foreground">{question.answer}</p>
           </div>

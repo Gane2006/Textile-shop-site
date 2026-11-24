@@ -4,7 +4,7 @@ import { ContentShell } from "@/lib/content-page"
 
 export const metadata: Metadata = {
   title: "Terms of Service",
-  description: "The agreement between you and Ember: orders, pricing, fit estimates, returns, your account, and acceptable use.",
+  description: "The agreement between you and Lakshimi Textiles: orders, pricing, fit estimates, returns, your account, and acceptable use.",
 }
 
 export default function TermsPage() {

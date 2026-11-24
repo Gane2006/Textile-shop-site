@@ -5,7 +5,7 @@ const brands = [
   "Henwick & Co",
   "Stride Republic",
   "Noma Studio",
-  "Ember Essentials",
+  "Lakshimi Textiles Essentials",
   "Alto Leather",
   "Thread & Bone",
   "Solace",

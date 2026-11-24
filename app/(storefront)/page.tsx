@@ -99,7 +99,7 @@ export default async function HomePage() {
 
       {/* UGC / Style Gallery */}
       <section className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-        <SectionHeader title="#EmberStyle" />
+        <SectionHeader title="#LakshimiStyle" />
         <UGCGrid products={activeProducts} />
       </section>
 

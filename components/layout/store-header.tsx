@@ -3,7 +3,6 @@
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import {
-  ShoppingBag,
   Search,
   ShoppingCart,
   Menu,
@@ -23,6 +22,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { MiniCartDrawer } from "@/components/storefront/mini-cart-drawer"
+import { BrandLogo } from "@/components/layout/brand-logo"
 import { ThemeToggle } from "@/components/layout/theme-toggle"
 import { CurrencySelector } from "@/components/layout/currency-selector"
 import { SearchBar } from "@/components/storefront/search-bar"
@@ -96,10 +96,10 @@ export function StoreHeader({ categories }: { categories: Category[] }) {
             {/* Logo */}
             <Link
               href="/"
-              className="flex shrink-0 items-center gap-2 font-heading font-bold"
+              className="flex shrink-0 items-center"
+              aria-label="Lakshimi Textiles home"
             >
-              <ShoppingBag className={cn("text-primary transition-all", scrolled ? "h-5 w-5" : "h-6 w-6")} />
-              <span className={cn("text-foreground transition-all tracking-tight", scrolled ? "text-base" : "text-lg")}>Ember</span>
+              <BrandLogo size={scrolled ? "sm" : "md"} priority />
             </Link>
 
             {/* Desktop navigation with mega menu */}
@@ -228,9 +228,8 @@ export function StoreHeader({ categories }: { categories: Category[] }) {
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
           <SheetContent side="left" className="w-72 p-0">
             <SheetHeader className="border-b border-border px-4 py-4">
-              <SheetTitle className="flex items-center gap-2">
-                <ShoppingBag className="h-5 w-5 text-primary" />
-                Ember
+              <SheetTitle className="flex items-center">
+                <BrandLogo size="sm" />
               </SheetTitle>
             </SheetHeader>
             <nav className="flex flex-col p-4" aria-label="Mobile navigation">

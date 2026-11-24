@@ -125,7 +125,7 @@ export async function issueVerificationToken(email: string, purpose: "verify-ema
   const link = purpose === "verify-email"
     ? `${base}/auth/verify-email?token=${token}`
     : `${base}/auth/reset-password?token=${token}`
-  const subject = purpose === "verify-email" ? "Verify your Ember email" : "Reset your Ember password"
+  const subject = purpose === "verify-email" ? "Verify your Lakshimi Textiles email" : "Reset your Lakshimi Textiles password"
   const html = `<p>Hello,</p><p><a href="${link}">${purpose === "verify-email" ? "Verify your email address" : "Reset your password"}</a> (valid ${purpose === "verify-email" ? "24 hours" : "1 hour"}).</p><p>If you didn't request this, you can ignore this email.</p>`
   await sendEmail({
     to: email.trim().toLowerCase(),

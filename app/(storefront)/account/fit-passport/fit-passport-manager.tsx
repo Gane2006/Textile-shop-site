@@ -162,7 +162,7 @@ export function FitPassportManager({ exists, initialPreferredFit, initialUnit, u
               <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} disabled={saving} className="mt-0.5" />
               <span>
                 <span className="flex items-center gap-1.5 font-semibold text-foreground"><ShieldCheck className="size-3.5 text-primary" /> Consent to store my Fit Passport</span>
-                I consent to Ember storing my normalized fit vector (six 0–1 numbers), my preferred fit and this consent
+                I consent to Lakshimi Textiles storing my normalized fit vector (six 0–1 numbers), my preferred fit and this consent
                 timestamp, solely to personalize size recommendations and reduce returns. Raw measurements never leave
                 this device. I can delete it at any time and it will be erased immediately (GDPR Art. 7, Art. 17).
               </span>

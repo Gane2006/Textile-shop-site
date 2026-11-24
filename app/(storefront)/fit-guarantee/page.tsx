@@ -4,7 +4,7 @@ import { ContentShell } from "@/lib/content-page"
 
 export const metadata: Metadata = {
   title: "Fit Guarantee",
-  description: "Buy with confidence: if an Ember garment sized by your Fit Passport doesn't fit, the first size exchange ships free. Eligibility, coverage and fine print.",
+  description: "Buy with confidence: if a Lakshimi Textiles garment sized by your Fit Passport doesn't fit, the first size exchange ships free. Eligibility, coverage and fine print.",
 }
 
 export default function FitGuaranteePage() {

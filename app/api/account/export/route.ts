@@ -39,7 +39,7 @@ export async function GET(req: Request) {
     status: 200,
     headers: {
       "Content-Type": "application/json",
-      "Content-Disposition": `attachment; filename="ember-export-${session.id}.json"`,
+      "Content-Disposition": `attachment; filename="lakshimi-textiles-export-${session.id}.json"`,
       "Cache-Control": "no-store",
     },
   })

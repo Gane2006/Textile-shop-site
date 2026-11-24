@@ -73,7 +73,7 @@ export function ProfileManager({
       const url = URL.createObjectURL(blob)
       const a = document.createElement("a")
       a.href = url
-      a.download = "ember-export.json"
+      a.download = "lakshimi-textiles-export.json"
       a.click()
       URL.revokeObjectURL(url)
       toast.success("Export downloaded")

@@ -35,8 +35,8 @@ export async function POST(req: Request) {
   await sendEmail({
     to: email,
     subject: `We'll email you when ${product.name} is back`,
-    html: `<p>Hi,</p><p>Thanks — we'll notify you as soon as <strong>${escapeHtml(product.name)}</strong> is back in stock.</p><p>— Ember</p>`,
-    text: `We'll notify you when ${product.name} is back in stock. — Ember`,
+    html: `<p>Hi,</p><p>Thanks — we'll notify you as soon as <strong>${escapeHtml(product.name)}</strong> is back in stock.</p><p>— Lakshimi Textiles</p>`,
+    text: `We'll notify you when ${product.name} is back in stock. — Lakshimi Textiles`,
   })
 
   logger.info("notify.registered", { productId })

@@ -104,8 +104,8 @@ export default async function AdminOrderDetailPage({
     <div data-invoice className="rounded-xl bg-card p-6 ring-1 ring-foreground/10 sm:p-10">
       <div className="flex flex-wrap items-start justify-between gap-6 border-b border-border pb-6">
         <div>
-          <p className="font-heading text-xl font-semibold">Ember</p>
-          <p className="text-xs text-muted-foreground">Measured Style, Confident Fit</p>
+          <p className="font-heading text-xl font-semibold">Lakshimi Textiles</p>
+          <p className="text-xs text-muted-foreground">Everyday Essentials</p>
         </div>
         <div className="text-right">
           <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">Invoice</p>
@@ -160,7 +160,7 @@ export default async function AdminOrderDetailPage({
         <div className="flex justify-between border-t border-border pt-2 font-heading text-base font-semibold"><span>Total</span><span data-admin-number>{formatMoney(order.totalCents, order.currency)}</span></div>
       </div>
       <p className="mt-8 border-t border-border pt-4 text-center text-xs text-muted-foreground">
-        Payment: {order.paymentStatus} · Thank you for shopping with Ember.
+        Payment: {order.paymentStatus} · Thank you for shopping with Lakshimi Textiles.
       </p>
     </div>
   )

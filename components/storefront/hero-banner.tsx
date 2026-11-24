@@ -10,7 +10,7 @@ export function HeroBanner() {
       <div className="relative h-[70vh] min-h-[480px] max-h-[720px] overflow-hidden bg-foreground">
         <Image
           src="https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600&h=900&fit=crop&auto=format&q=80"
-          alt="Woman shopping the new Ember season collection"
+          alt="Woman shopping the new Lakshimi Textiles season collection"
           fill
           priority
           sizes="100vw"

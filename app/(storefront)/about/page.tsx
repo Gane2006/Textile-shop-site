@@ -4,14 +4,14 @@ import { ContentShell } from "@/lib/content-page"
 
 export const metadata: Metadata = {
   title: "Our Story",
-  description: "Ember makes thoroughly-measured everyday essentials — and a Fit Passport so first-time buyers in a new brand size don't have to gamble.",
+  description: "Lakshimi Textiles makes thoroughly-measured everyday essentials — and a Fit Passport so first-time buyers in a new brand size don't have to gamble.",
 }
 
 export default function AboutPage() {
   return (
-    <ContentShell title="Our Story" lede="Ember is a small team obsessed with one unglamorous problem: fit." updated="November 2026">
+    <ContentShell title="Our Story" lede="Lakshimi Textiles is a small team obsessed with one unglamorous problem: fit." updated="November 2026">
       <h2>Why another clothing brand?</h2>
-      <p>Because &quot;true to size&quot; is a slogan, not a spec. Every Ember garment is measured flat — chest, length, sleeve, inseam, rise — and those measurements ship with the product data. Your <Link href="/fit-passport">Fit Passport</Link> compares your body vector against those measurements and scores every size before you buy.</p>
+      <p>Because &quot;true to size&quot; is a slogan, not a spec. Every Lakshimi Textiles garment is measured flat — chest, length, sleeve, inseam, rise — and those measurements ship with the product data. Your <Link href="/fit-passport">Fit Passport</Link> compares your body vector against those measurements and scores every size before you buy.</p>
 
       <h2>What we hold ourselves to</h2>
       <ul>

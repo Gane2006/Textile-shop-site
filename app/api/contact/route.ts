@@ -49,8 +49,8 @@ export async function POST(req: Request) {
   // Courtesy auto-reply so the sender knows it landed.
   await sendEmail({
     to: email,
-    subject: "We got your message — Ember Support",
-    html: `<p>Hi ${escapeHtml(name.split(" ")[0] ?? name)},</p><p>Thanks for reaching out. Our team answers within 1–2 business days. For order-specific requests, your order number speeds things up — you can find it in <a href="/account/orders">your account</a>.</p><p>— Ember Support</p>`,
+    subject: "We got your message — Lakshimi Textiles Support",
+    html: `<p>Hi ${escapeHtml(name.split(" ")[0] ?? name)},</p><p>Thanks for reaching out. Our team answers within 1–2 business days. For order-specific requests, your order number speeds things up — you can find it in <a href="/account/orders">your account</a>.</p><p>— Lakshimi Textiles Support</p>`,
     text: `Hi ${name.split(" ")[0] ?? name}, thanks for reaching out. We answer within 1–2 business days.`,
   }).catch(() => undefined)
 

@@ -285,10 +285,10 @@ async function main() {
       },
     })
     await prisma.customer.create({
-      data: { email: "admin@ember.example", name: "Ember Admin", passwordHash: adminHash, role: "admin", emailVerifiedAt: new Date() },
+      data: { email: "admin@ember.example", name: "Lakshimi Textiles Admin", passwordHash: adminHash, role: "admin", emailVerifiedAt: new Date() },
     })
     await prisma.customer.create({
-      data: { email: "staff@ember.example", name: "Ember Staff", passwordHash: staffHash, role: "staff", emailVerifiedAt: new Date() },
+      data: { email: "staff@ember.example", name: "Lakshimi Textiles Staff", passwordHash: staffHash, role: "staff", emailVerifiedAt: new Date() },
     })
 
     // Demo Fit Passport (vector of a ~100cm-chest, 175cm-tall body)

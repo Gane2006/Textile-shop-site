@@ -4,7 +4,7 @@ import { ContentShell } from "@/lib/content-page"
 
 export const metadata: Metadata = {
   title: "Sustainability",
-  description: "What Ember actually does today: measured fit to cut size-guess returns, repair-friendly construction, and plain language about what we haven't fixed yet.",
+  description: "What Lakshimi Textiles actually does today: measured fit to cut size-guess returns, repair-friendly construction, and plain language about what we haven't fixed yet.",
 }
 
 export default function SustainabilityPage() {

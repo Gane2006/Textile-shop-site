@@ -7,7 +7,7 @@ import "./admin.css"
 
 export const dynamic = "force-dynamic"
 export const metadata: Metadata = {
-  title: { default: "Ember Ops", template: "%s · Ember Ops" },
+  title: { default: "Lakshimi Textiles Ops", template: "%s · Lakshimi Textiles Ops" },
   robots: { index: false, follow: false },
 }
 

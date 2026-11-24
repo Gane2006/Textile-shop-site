@@ -1,6 +1,6 @@
 import Link from "next/link"
-import { ShoppingBag } from "lucide-react"
 import { Separator } from "@/components/ui/separator"
+import { BrandLogo } from "@/components/layout/brand-logo"
 import { NewsletterForm } from "@/components/layout/newsletter-form"
 
 const shopLinks = [
@@ -83,10 +83,10 @@ export function StoreFooter() {
         <Separator className="my-8" />
 
         <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <ShoppingBag className="h-5 w-5 text-primary" />
+          <div className="flex flex-wrap items-center gap-3">
+            <BrandLogo size="sm" />
             <span className="text-sm text-muted-foreground">
-              &copy; {new Date().getFullYear()} Ember. All rights reserved.
+              &copy; {new Date().getFullYear()} Lakshimi Textiles. All rights reserved.
             </span>
           </div>
           <nav className="flex items-center gap-4 text-xs text-muted-foreground" aria-label="Legal">

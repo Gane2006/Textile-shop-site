@@ -32,7 +32,7 @@ export const env = {
   EMBER_DEV_PAYMENTS: process.env.EMBER_DEV_PAYMENTS === "1",
 
   RESEND_API_KEY: process.env.RESEND_API_KEY ?? "",
-  EMAIL_FROM: process.env.EMAIL_FROM ?? "Ember <orders@ember.example.com>",
+  EMAIL_FROM: process.env.EMAIL_FROM ?? "Lakshimi Textiles <orders@ember.example.com>",
   emailEnabled: Boolean(process.env.RESEND_API_KEY),
 
   NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",

@@ -3,11 +3,12 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { LogOut, Menu, ShieldCheck, Store } from "lucide-react"
+import { LogOut, Menu, Store } from "lucide-react"
 import { toast } from "sonner"
 
 import { apiFetch } from "@/lib/client-api"
 import { cn } from "@/lib/utils"
+import { BrandLogo } from "@/components/layout/brand-logo"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { adminNavItems, isNavActive, navLabelForPath, navSections } from "./admin-nav-items"
@@ -93,14 +94,11 @@ export function AdminShell({
         data-admin-sidebar
         className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col border-r border-white/10 py-4 md:flex lg:w-64"
       >
-        <div className="mb-6 flex items-center gap-2 px-3 lg:px-4">
-          <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-[var(--admin-sidebar-accent)] text-[var(--admin-sidebar-deep)]">
-            <ShieldCheck className="size-5" aria-hidden="true" />
-          </span>
-          <div className="hidden min-w-0 lg:block">
-            <p className="font-heading text-sm leading-tight font-semibold text-[var(--admin-sidebar-fg)]">Ember Ops</p>
-            <p className="truncate text-[10px] tracking-wide text-[var(--admin-sidebar-muted)]">Measured Style, Confident Fit</p>
-          </div>
+        <div className="mb-6 px-3 lg:px-4">
+          <BrandLogo tone="sidebar" textClassName="hidden lg:block" priority />
+          <p className="mt-1 hidden pl-11 text-[10px] tracking-wide text-[var(--admin-sidebar-muted)] lg:block">
+            Operations Console
+          </p>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-2 lg:px-3">{navList(true)}</div>
         <div className="hidden px-3 pt-3 text-[10px] text-[var(--admin-sidebar-muted)] lg:block">
@@ -122,7 +120,9 @@ export function AdminShell({
             </SheetTrigger>
             <SheetContent side="left" className="border-0 bg-[var(--admin-sidebar)] p-0 text-[var(--admin-sidebar-fg)]">
               <SheetHeader className="border-b border-white/10 px-4 py-4">
-                <SheetTitle className="text-[var(--admin-sidebar-fg)]">Ember Ops</SheetTitle>
+                <SheetTitle className="text-[var(--admin-sidebar-fg)]">
+                  <BrandLogo tone="sidebar" size="sm" />
+                </SheetTitle>
                 <p className="text-xs text-[var(--admin-sidebar-muted)]">Operations navigation</p>
               </SheetHeader>
               <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">{navList(false)}</div>
@@ -130,7 +130,7 @@ export function AdminShell({
           </Sheet>
 
           <div className="hidden min-w-0 sm:block">
-            <p className="text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Ember Ops</p>
+            <p className="text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Lakshimi Textiles Ops</p>
             <p className="truncate font-heading text-sm font-semibold">{navLabelForPath(pathname)}</p>
           </div>
 

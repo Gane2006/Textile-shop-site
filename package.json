@@ -1,7 +1,7 @@
 {
   "name": "ember-storefront",
   "version": "2.0.0",
-  "description": "Ember — production-grade fashion e-commerce on Next.js 16: server-priced cart, Stripe Checkout, Fit Passport size confidence, admin RBAC, SQLite/Postgres data layer.",
+  "description": "Lakshimi Textiles — production-grade fashion e-commerce on Next.js 16: server-priced cart, Stripe Checkout, Fit Passport size confidence, admin RBAC, SQLite/Postgres data layer.",
   "private": true,
   "keywords": [
     "nextjs",
@@ -11,7 +11,7 @@
     "prisma",
     "fit-passport"
   ],
-  "author": "Ember",
+  "author": "Lakshimi Textiles",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

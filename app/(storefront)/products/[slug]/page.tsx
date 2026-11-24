@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: ProductDetailPageProps): Prom
     title: product.name,
     description: product.description,
     openGraph: {
-      title: `${product.name} — Ember`,
+      title: `${product.name} — Lakshimi Textiles`,
       description: product.description,
       images: product.images.slice(0, 1),
     },

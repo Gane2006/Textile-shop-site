@@ -16,7 +16,7 @@ export function UGCGrid({ products }: { products: Product[] }) {
   return (
     <div>
       <p className="mb-6 text-sm text-muted-foreground">
-        The Ember edit — shop the pieces behind the looks. Tag <span className="font-medium text-foreground">@ember</span> to be featured.
+        The Lakshimi Textiles edit — shop the pieces behind the looks. Tag <span className="font-medium text-foreground">@lakshimi</span> to be featured.
       </p>
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
         {ugcEntries.map((entry) => {
