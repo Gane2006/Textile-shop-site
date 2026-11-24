@@ -1,19 +1,25 @@
-import { requireRole, AuthError } from "@/lib/auth"
-import { redirect } from "next/navigation"
+import { forbidden, redirect } from "next/navigation"
+import { ShieldCheck, Users } from "lucide-react"
+
+import { AuthError, requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { RoleSelect } from "./role-select"
-import { GrantForm } from "./grant-form"
+import { AdminPage } from "@/components/admin/admin-page"
+import { EmptyState } from "@/components/admin/empty-state"
+import { StatusPill } from "@/components/admin/status-pill"
+import { TeamGrantForm } from "@/components/admin/team-grant-form"
+import { TeamRoleSelect } from "@/components/admin/team-role-select"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 
 export const dynamic = "force-dynamic"
 
 export default async function AdminTeamPage() {
-  let admin
+  let current
   try {
-    admin = await requireRole("admin")
+    current = await requireRole("admin")
   } catch (error) {
     if (error instanceof AuthError) {
       if (error.code === "not_authenticated") redirect("/auth/sign-in?next=/admin/team")
-      redirect("/admin")
+      if (error.code === "forbidden") forbidden()
     }
     throw error
   }
@@ -24,38 +30,78 @@ export default async function AdminTeamPage() {
     select: { id: true, name: true, email: true, role: true, emailVerifiedAt: true, createdAt: true },
   })
 
-  return (
-    <div>
-      <h2 className="text-lg font-semibold text-foreground">Team & roles</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">
-        Staff can operate orders, returns, reviews and stock. Admins can additionally change roles. Changing a role forces that user to sign in again.
-      </p>
+  const adminCount = members.filter((member) => member.role === "admin").length
 
-      <div className="mt-4 overflow-x-auto rounded-xl border border-border">
-        <table className="w-full text-sm">
-          <thead className="bg-muted/50 text-left text-xs uppercase text-muted-foreground">
-            <tr><th className="px-4 py-2">Name</th><th className="px-4 py-2">Email</th><th className="px-4 py-2">Verified</th><th className="px-4 py-2">Role</th></tr>
-          </thead>
-          <tbody className="divide-y divide-border">
-            {members.map((m) => (
-              <tr key={m.id} className="hover:bg-muted/30">
-                <td className="px-4 py-2 font-medium text-foreground">{m.name}</td>
-                <td className="px-4 py-2 text-muted-foreground">{m.email}</td>
-                <td className="px-4 py-2 text-xs text-muted-foreground">{m.emailVerifiedAt ? "yes" : "no"}</td>
-                <td className="px-4 py-2">
-                  {m.id === admin.id ? (
-                    <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-semibold text-primary">admin (you)</span>
-                  ) : (
-                    <RoleSelect customerId={m.id} role={m.role as "customer" | "staff" | "admin"} />
-                  )}
-                </td>
-              </tr>
-            ))}
-            {members.length === 0 && <tr><td colSpan={4} className="px-4 py-6 text-center text-muted-foreground">No staff or admin accounts yet.</td></tr>}
-          </tbody>
-        </table>
+  return (
+    <AdminPage
+      eyebrow="Team"
+      title="Team & Roles"
+      description="Admin-only role management. Staff can use the rest of the console but cannot view or change this page."
+      actions={
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/15 px-3 py-1.5 text-xs font-medium text-primary">
+          <ShieldCheck className="size-3.5" aria-hidden="true" />
+          {adminCount} admin{adminCount === 1 ? "" : "s"} · {members.length} staff
+        </span>
+      }
+    >
+      <section className="overflow-hidden rounded-xl bg-card ring-1 ring-foreground/10">
+        <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div>
+            <h2 className="font-heading text-sm font-semibold">Current team</h2>
+            <p className="text-xs text-muted-foreground">Role changes take effect immediately by invalidating sessions</p>
+          </div>
+          <Users className="size-4 text-muted-foreground" aria-hidden="true" />
+        </div>
+        {members.length === 0 ? (
+          <div className="p-4">
+            <EmptyState
+              icon={Users}
+              title="No staff accounts"
+              message="Grant access to an existing customer account below to add the first member of staff."
+            />
+          </div>
+        ) : (
+          <Table data-admin-table>
+            <caption className="sr-only">Staff and admin accounts</caption>
+            <TableHeader>
+              <TableRow className="hover:bg-transparent">
+                <TableHead>Name</TableHead>
+                <TableHead>Email</TableHead>
+                <TableHead>Verified</TableHead>
+                <TableHead>Role / action</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {members.map((member) => (
+                <TableRow key={member.id}>
+                  <TableCell className="font-medium">
+                    {member.name}
+                    {member.id === current.id && <span className="ml-2 text-[11px] text-muted-foreground">(you)</span>}
+                  </TableCell>
+                  <TableCell className="text-muted-foreground">{member.email}</TableCell>
+                  <TableCell>
+                    <StatusPill status={member.emailVerifiedAt ? "active" : "pending"} label={member.emailVerifiedAt ? "yes" : "no"} />
+                  </TableCell>
+                  <TableCell>
+                    <TeamRoleSelect
+                      customerId={member.id}
+                      name={member.name}
+                      email={member.email}
+                      role={member.role as "customer" | "staff" | "admin"}
+                      isSelf={member.id === current.id}
+                    />
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        )}
+      </section>
+
+      <div className="mt-6">
+        <h2 className="mb-3 font-heading text-sm font-semibold">Add a team member</h2>
+        <TeamGrantForm />
       </div>
-      <GrantForm />
-    </div>
+    </AdminPage>
   )
 }
