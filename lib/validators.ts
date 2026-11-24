@@ -162,6 +162,29 @@ export const adminStockUpdateSchema = z.object({
   stock: z.number().int().min(0).max(1_000_000),
 })
 
+export const adminProductCreateSchema = z.object({
+  name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
+  sku: z
+    .string()
+    .trim()
+    .min(2, "SKU must be at least 2 characters.")
+    .max(64)
+    .regex(/^[A-Za-z0-9._-]+$/, "SKU may only use letters, numbers, dot, dash and underscore."),
+  categoryId: z.string().min(1, "Choose a category.").max(64),
+  brand: z.string().trim().min(1).max(80).default("Ember"),
+  priceCents: z.number().int().min(0).max(100_000_000),
+  salePriceCents: z.number().int().min(0).max(100_000_000).nullable().optional(),
+  stock: z.number().int().min(0).max(1_000_000).default(0),
+  status: z.enum(["active", "draft", "archived"]).default("draft"),
+  description: z.string().trim().max(2_000).default(""),
+  image: z
+    .string()
+    .trim()
+    .min(1, "Add an image URL.")
+    .max(500)
+    .refine((value) => /^https?:\/\//i.test(value) || value.startsWith("/"), "Use an http(s) URL or a site-root path."),
+})
+
 export const adminDiscountUpsertSchema = z.object({
   id: z.string().max(64).optional(),
   code: z.string().min(2).max(40).regex(/^[A-Za-z0-9_-]+$/, "Letters, numbers, dash and underscore only"),

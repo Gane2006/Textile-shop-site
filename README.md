@@ -22,7 +22,7 @@ Everything runs on local seed data in `data/seed.ts`, so it works the moment you
 
 This starter includes a working storefront, checkout, customer accounts and the Ember Ops admin console backed by Prisma + SQLite. The following are deliberately out of scope:
 
-- Discount CRUD, product-status and category-management screens (validators exist; no admin API yet)
+- Discount CRUD and product-status/category-management screens (validators exist; no admin API yet)
 - Email retry and outbox purge endpoints, webhook retry, and answering customer questions from the admin console (documented in the relevant System/Q&A panels)
 - A production database engine: the checked-in datasource is SQLite for local development. Move to Postgres before deploying at scale.
 
@@ -57,7 +57,7 @@ All admin pages live under `/admin` behind `requireRole("staff", "admin")`. Sign
 | Area | Routes | What it does |
 |---|---|---|
 | Overview | `/admin` | Paid revenue, orders, AOV and refund rate with 30-day deltas and sparklines; daily revenue chart; status funnel; action-needed queue; top sellers; recent activity. |
-| Catalog | `/admin/products` | Product table with thumbnails, SKU, price, stock and demand counts; optimistic inline stock edits (product and variants); low/out-of-stock filters. |
+| Catalog | `/admin/products` | Product table with thumbnails, SKU, price, stock and demand counts; **Add product** dialog for staff/admin with server-side validation; optimistic inline stock edits (product and variants); low/out-of-stock filters. |
 | Commerce | `/admin/orders`, `/admin/orders/[id]` | Server-paginated, sortable/filterable order table; CSV export; audited bulk status changes; order detail, status timeline, tracking edit and `?print=1` invoice. |
 | Commerce | `/admin/returns` | RMA queue with 48-hour SLA highlight, review-note confirmations for approve/receive/complete/deny, refunds in integer cents and FitOutcome signal. |
 | Engagement | `/admin/reviews`, `/admin/newsletter` | Pending-first review moderation with star distribution and spam hints; unanswered Q&A with copyable reply drafts; read-only newsletter totals and CSV export that honours unsubscribes. |

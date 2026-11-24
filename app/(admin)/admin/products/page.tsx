@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client"
 import { Boxes, Search } from "lucide-react"
 
 import { db } from "@/lib/db"
+import { AddProductDialog } from "@/components/admin/add-product-dialog"
 import { AdminPage } from "@/components/admin/admin-page"
 import { EmptyState } from "@/components/admin/empty-state"
 import { ProductsTable } from "@/components/admin/products-table"
@@ -61,7 +62,7 @@ export default async function AdminProductsPage({
     where.stock = { gt: 10 }
   }
 
-  const [products, total, statusGroups, lowCount, outCount] = await Promise.all([
+  const [products, total, statusGroups, lowCount, outCount, categories] = await Promise.all([
     db.product.findMany({
       where,
       orderBy: [{ stock: "asc" }, { name: "asc" }],
@@ -86,6 +87,10 @@ export default async function AdminProductsPage({
     db.product.groupBy({ by: ["status"], _count: { _all: true } }),
     db.product.count({ where: { status: "active", stock: { gt: 0, lte: 10 } } }),
     db.product.count({ where: { status: "active", stock: 0 } }),
+    db.category.findMany({
+      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
+      select: { id: true, name: true, slug: true },
+    }),
   ])
 
   const statusCounts = new Map(statusGroups.map((group) => [group.status, group._count._all] as const))
@@ -116,9 +121,12 @@ export default async function AdminProductsPage({
       title="Products & Stock"
       description="Live catalogue levels. Edit a stock value and press Enter — changes save immediately and roll back with a toast on error."
       actions={
-        <span className="rounded-full bg-warning/20 px-3 py-1.5 text-xs font-medium text-warning-foreground">
-          {lowCount} low · {outCount} out of stock
-        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="rounded-full bg-warning/20 px-3 py-1.5 text-xs font-medium text-warning-foreground">
+            {lowCount} low · {outCount} out of stock
+          </span>
+          <AddProductDialog categories={categories} />
+        </div>
       }
     >
       <div className="mb-4 flex flex-wrap gap-2" aria-label="Filter by stock level">
