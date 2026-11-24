@@ -20,12 +20,18 @@ Everything runs on local seed data in `data/seed.ts`, so it works the moment you
 
 ## What's not included
 
-This is the storefront only. There's no checkout, no customer accounts, no admin panel and no backend. Buttons that lead there point to the full kit.
+This starter includes a working storefront, checkout, customer accounts and the Ember Ops admin console backed by Prisma + SQLite. The following are deliberately out of scope:
+
+- Discount CRUD, product-status and category-management screens (validators exist; no admin API yet)
+- Email retry and outbox purge endpoints, webhook retry, and answering customer questions from the admin console (documented in the relevant System/Q&A panels)
+- A production database engine: the checked-in datasource is SQLite for local development. Move to Postgres before deploying at scale.
+
+More polished, hosted variants are available from the original kit authors:
 
 | You need | Get |
 |---|---|
-| Checkout, customer accounts and an admin panel (56 screens, bring your own backend) | [E-commerce Kit](https://thefrontkit.com/apps/ecommerce-kit?utm_source=github&utm_medium=storefront-lite&utm_campaign=readme) · [live demo](https://ecommerce-kit-code.vercel.app) |
-| All of that plus Supabase (database, auth, storage) and Stripe Checkout already wired | [Full-Stack E-commerce Kit](https://thefrontkit.com/apps/ecommerce-fullstack-kit?utm_source=github&utm_medium=storefront-lite&utm_campaign=readme) · [live demo](https://ecommerce-supabase-code.vercel.app) |
+| A larger storefront UI kit (56 screens, bring your own backend) | [E-commerce Kit](https://thefrontkit.com/apps/ecommerce-kit?utm_source=github&utm_medium=storefront-lite&utm_campaign=readme) · [live demo](https://ecommerce-kit-code.vercel.app) |
+| Supabase (database, auth, storage) and Stripe Checkout already wired | [Full-Stack E-commerce Kit](https://thefrontkit.com/apps/ecommerce-fullstack-kit?utm_source=github&utm_medium=storefront-lite&utm_campaign=readme) · [live demo](https://ecommerce-supabase-code.vercel.app) |
 
 ## Getting started
 
@@ -37,9 +43,40 @@ npm run dev
 Then open [http://localhost:3000](http://localhost:3000).
 
 ```bash
-npm run build   # production build
-npm run lint    # lint
+npm run build      # production build
+npm run lint       # lint
+npm run typecheck  # TypeScript strict check
+npm test           # Vitest unit tests
+npm run test:e2e   # Playwright smoke tests (needs a running production build)
 ```
+
+## Ember Ops admin console
+
+All admin pages live under `/admin` behind `requireRole("staff", "admin")`. Signed-out visitors are redirected to sign-in, and signed-in customers receive a real **HTTP 403** via Next's `forbidden()` interrupt. The Team page is admin-only and its navigation link is hidden for staff.
+
+| Area | Routes | What it does |
+|---|---|---|
+| Overview | `/admin` | Paid revenue, orders, AOV and refund rate with 30-day deltas and sparklines; daily revenue chart; status funnel; action-needed queue; top sellers; recent activity. |
+| Catalog | `/admin/products` | Product table with thumbnails, SKU, price, stock and demand counts; optimistic inline stock edits (product and variants); low/out-of-stock filters. |
+| Commerce | `/admin/orders`, `/admin/orders/[id]` | Server-paginated, sortable/filterable order table; CSV export; audited bulk status changes; order detail, status timeline, tracking edit and `?print=1` invoice. |
+| Commerce | `/admin/returns` | RMA queue with 48-hour SLA highlight, review-note confirmations for approve/receive/complete/deny, refunds in integer cents and FitOutcome signal. |
+| Engagement | `/admin/reviews`, `/admin/newsletter` | Pending-first review moderation with star distribution and spam hints; unanswered Q&A with copyable reply drafts; read-only newsletter totals and CSV export that honours unsubscribes. |
+| Team (admin only) | `/admin/team` | Staff/admin list, grant by email, role changes, revoke with confirmation, self-demotion guard. Roles are never weakened by the UI: the API remains the authority. |
+| System | `/admin/system/email`, `/admin/system/webhooks`, `/admin/system/settings` | Outbox queue; searchable Stripe webhook events with an escaped JSON inspector; read-only config with masked secrets. |
+
+Demo accounts are created by `npm run db:seed` unless `SEED_DEMO_USERS=false`:
+
+| Role | Email | Password |
+|---|---|---|
+| admin | `admin@ember.example` | `Admin1234!` |
+| staff | `staff@ember.example` | `Staff1234!` |
+| customer | `demo@ember.example` | `Demo1234!` |
+
+Change or disable these before any non-local deployment.
+
+Every state-changing admin request must include `X-Requested-With: ember-fetch` and a matching `Origin`; the shared `apiFetch` helper adds both automatically. Raw `fetch`/Postman calls without them are rejected with 403 by design. CSV exports live at `/api/admin/orders/export` and `/api/admin/newsletter/export` and use the same role guards.
+
+Money is stored and transported as integer minor units; `formatMoney` and `roundHalfUp` in `lib/money.ts` are the only formatting/rounding edges. Validation uses the zod schemas in `lib/validators.ts`.
 
 ## Stack
 
