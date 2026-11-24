@@ -8,11 +8,13 @@ import { logger } from "@/lib/logger"
 
 export const dynamic = "force-dynamic"
 
+const reviewNote = z.string().trim().min(3, "Add a short staff note (at least 3 characters).").max(500)
+
 const bodySchema = z.discriminatedUnion("action", [
-  z.object({ action: z.literal("approve") }),
-  z.object({ action: z.literal("receive") }),
-  z.object({ action: z.literal("complete") }),
-  z.object({ action: z.literal("deny"), note: z.string().trim().min(3, "A short reason is required to deny.").max(500) }),
+  z.object({ action: z.literal("approve"), note: reviewNote.optional() }),
+  z.object({ action: z.literal("receive"), note: reviewNote.optional() }),
+  z.object({ action: z.literal("complete"), note: reviewNote.optional() }),
+  z.object({ action: z.literal("deny"), note: reviewNote }),
 ])
 
 export async function POST(req: Request, { params }: { params: Promise<{ rmaCode: string }> }) {
@@ -58,6 +60,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ rmaCode
     throw error
   }
 
-  logger.info("admin.returns.transition", { rmaCode, action: parsed.data.action, by: staff.id })
+  logger.info("admin.returns.transition", {
+    rmaCode,
+    action: parsed.data.action,
+    by: staff.id,
+    staffNote: "note" in parsed.data ? parsed.data.note : undefined,
+  })
   return NextResponse.json({ ok: true })
 }
