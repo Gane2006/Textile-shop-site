@@ -1,43 +1,212 @@
+import Link from "next/link"
+import type { Prisma } from "@prisma/client"
+import { Boxes, Search } from "lucide-react"
+
 import { db } from "@/lib/db"
-import { StockEditor } from "./stock-editor"
+import { AdminPage } from "@/components/admin/admin-page"
+import { EmptyState } from "@/components/admin/empty-state"
+import { ProductsTable } from "@/components/admin/products-table"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
 
 export const dynamic = "force-dynamic"
 
-export default async function AdminProductsPage() {
-  // Worst-first: out of stock, then lowest stock first.
-  const products = await db.product.findMany({
-    where: { status: "active", stock: { lte: 25 } },
-    orderBy: [{ stock: "asc" }, { name: "asc" }],
-    take: 60,
-    select: { id: true, name: true, sku: true, stock: true, status: true, variants: { select: { id: true, type: true, value: true, stock: true } } },
-  })
+const STATUSES = ["active", "draft", "archived"] as const
+const STOCK_FILTERS = ["all", "low", "out", "in"] as const
+const PAGE_SIZE = 25
+
+type Filters = { q: string; status: string; filter: string; page: number }
+
+function query(filters: Filters, overrides: Partial<Filters> = {}): string {
+  const merged = { ...filters, ...overrides }
+  const params = new URLSearchParams()
+  if (merged.q) params.set("q", merged.q)
+  if (merged.status !== "all") params.set("status", merged.status)
+  if (merged.filter !== "all") params.set("filter", merged.filter)
+  if (merged.page > 1) params.set("page", String(merged.page))
+  const encoded = params.toString()
+  return encoded ? `?${encoded}` : ""
+}
+
+export default async function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const params = await searchParams
+  const value = (key: string) => {
+    const raw = params[key]
+    return (Array.isArray(raw) ? raw[0] : raw) ?? ""
+  }
+  const pageNumber = Number.parseInt(value("page"), 10)
+  const filters: Filters = {
+    q: value("q").trim().slice(0, 100),
+    status: (STATUSES as readonly string[]).includes(value("status")) ? value("status") : "all",
+    filter: (STOCK_FILTERS as readonly string[]).includes(value("filter")) ? value("filter") : "all",
+    page: Number.isFinite(pageNumber) && pageNumber > 0 ? pageNumber : 1,
+  }
+
+  const where: Prisma.ProductWhereInput = {}
+  if (filters.status !== "all") where.status = filters.status
+  if (filters.q) {
+    where.OR = [{ name: { contains: filters.q } }, { sku: { contains: filters.q } }, { slug: { contains: filters.q } }]
+  }
+  if (filters.filter === "low") {
+    where.status = "active"
+    where.stock = { gt: 0, lte: 10 }
+  } else if (filters.filter === "out") {
+    where.status = "active"
+    where.stock = 0
+  } else if (filters.filter === "in") {
+    where.stock = { gt: 10 }
+  }
+
+  const [products, total, statusGroups, lowCount, outCount] = await Promise.all([
+    db.product.findMany({
+      where,
+      orderBy: [{ stock: "asc" }, { name: "asc" }],
+      skip: (filters.page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        sku: true,
+        image: true,
+        priceCents: true,
+        salePriceCents: true,
+        currency: true,
+        stock: true,
+        status: true,
+        _count: { select: { notifyRequests: true } },
+        variants: { select: { id: true, type: true, value: true, sku: true, stock: true } },
+      },
+    }),
+    db.product.count({ where }),
+    db.product.groupBy({ by: ["status"], _count: { _all: true } }),
+    db.product.count({ where: { status: "active", stock: { gt: 0, lte: 10 } } }),
+    db.product.count({ where: { status: "active", stock: 0 } }),
+  ])
+
+  const statusCounts = new Map(statusGroups.map((group) => [group.status, group._count._all] as const))
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const rows = products.map((product) => ({
+    id: product.id,
+    name: product.name,
+    slug: product.slug,
+    sku: product.sku,
+    image: product.image,
+    priceCents: product.priceCents,
+    salePriceCents: product.salePriceCents,
+    currency: product.currency,
+    stock: product.stock,
+    status: product.status,
+    demandCount: product._count.notifyRequests,
+    variants: product.variants.map((variant) => ({
+      id: variant.id,
+      label: `${variant.type}: ${variant.value}`,
+      sku: variant.sku,
+      stock: variant.stock,
+    })),
+  }))
 
   return (
-    <div>
-      <h2 className="text-lg font-semibold text-foreground">Stock levels</h2>
-      <p className="mt-0.5 text-sm text-muted-foreground">Active products at or below 25 units, worst first. Edits save immediately and write an audit log.</p>
-
-      <div className="mt-4 flex flex-col gap-2">
-        {products.map((p) => (
-          <div key={p.id} className="rounded-xl border border-border bg-card p-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-semibold text-foreground">{p.name}</p>
-                <p className="text-[10px] uppercase tracking-wide text-muted-foreground">SKU {p.sku}</p>
-              </div>
-              <StockEditor productId={p.id} stock={p.stock} />
-            </div>
-            {p.variants.length > 0 && (
-              <div className="mt-3 flex flex-wrap gap-2 border-t border-border pt-3">
-                {p.variants.map((v) => (
-                  <StockEditor key={v.id} productId={p.id} variantId={v.id} label={`${v.type}: ${v.value}`} stock={v.stock} compact />
-                ))}
-              </div>
-            )}
-          </div>
+    <AdminPage
+      eyebrow="Catalog"
+      title="Products & Stock"
+      description="Live catalogue levels. Edit a stock value and press Enter — changes save immediately and roll back with a toast on error."
+      actions={
+        <span className="rounded-full bg-warning/20 px-3 py-1.5 text-xs font-medium text-warning-foreground">
+          {lowCount} low · {outCount} out of stock
+        </span>
+      }
+    >
+      <div className="mb-4 flex flex-wrap gap-2" aria-label="Filter by stock level">
+        {(STOCK_FILTERS as readonly string[]).map((filter) => (
+          <Link
+            key={filter}
+            href={query(filters, { filter, page: 1 })}
+            aria-current={filters.filter === filter ? "page" : undefined}
+            className={`rounded-full border px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+              filters.filter === filter
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {filter === "in" ? "In stock" : filter === "all" ? "All stock" : filter}
+          </Link>
         ))}
-        {products.length === 0 && <p className="rounded-xl border border-dashed border-border p-8 text-center text-sm text-muted-foreground">Stock healthy — nothing at or below 25 units.</p>}
       </div>
-    </div>
+
+      <form method="get" action="/admin/products" className="mb-5 flex flex-wrap items-end gap-3 rounded-xl bg-card p-4 ring-1 ring-foreground/10">
+        <input type="hidden" name="filter" value={filters.filter} />
+        <label className="min-w-56 flex-1">
+          <span className="mb-1.5 block text-xs text-muted-foreground">Search name or SKU</span>
+          <span className="relative block">
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+            <Input name="q" defaultValue={filters.q} placeholder="e.g. EM-TSHIRT-M" className="pl-9" />
+          </span>
+        </label>
+        <label className="w-40">
+          <span className="mb-1.5 block text-xs text-muted-foreground">Product status</span>
+          <select name="status" defaultValue={filters.status} className="h-9 w-full rounded-lg border border-border bg-background px-2 text-sm text-foreground">
+            <option value="all">All statuses</option>
+            {STATUSES.map((status) => (
+              <option key={status} value={status} className="capitalize">{status}</option>
+            ))}
+          </select>
+        </label>
+        <Button type="submit" size="sm">Apply</Button>
+        <Button variant="ghost" size="sm" render={<Link href="/admin/products" />}>Clear</Button>
+        <span className="ml-auto self-center text-xs text-muted-foreground">
+          {total} products · {statusCounts.get("active") ?? 0} active
+        </span>
+      </form>
+
+      {rows.length === 0 ? (
+        filters.page > pageCount ? (
+          <EmptyState
+            icon={Boxes}
+            title="Page not found"
+            message="That page is beyond the catalogue. Return to the first page to continue."
+            action={<Button size="sm" render={<Link href={`/admin/products${query(filters, { page: 1 })}`} />}>Go to page 1</Button>}
+          />
+        ) : (
+          <EmptyState
+            icon={Boxes}
+            title="No products match these filters"
+            message="Try a different SKU, status or stock filter to find the product you need."
+            action={<Button size="sm" variant="outline" render={<Link href="/admin/products" />}>Clear filters</Button>}
+          />
+        )
+      ) : (
+        <>
+          <ProductsTable rows={rows} />
+          {pageCount > 1 && (
+            <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
+              <span>Page {filters.page} of {pageCount} · {total} products</span>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={filters.page <= 1}
+                  render={<Link href={`/admin/products${query(filters, { page: filters.page - 1 })}`} />}
+                >
+                  Previous
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={filters.page >= pageCount}
+                  render={<Link href={`/admin/products${query(filters, { page: filters.page + 1 })}`} />}
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </>
+      )}
+    </AdminPage>
   )
 }
