@@ -14,6 +14,7 @@ export function StatCard({
   sparkId,
   href,
   tone = "default",
+  invertDelta = false,
 }: {
   label: string
   value: string
@@ -24,6 +25,8 @@ export function StatCard({
   sparkId: string
   href?: string
   tone?: "default" | "warning"
+  /** Set for metrics where a decrease is the good outcome (e.g. refund rate). */
+  invertDelta?: boolean
 }) {
   const positive = deltaPercent !== undefined && deltaPercent !== null && deltaPercent >= 0
   const DeltaIcon = deltaPercent === undefined || deltaPercent === null ? Minus : positive ? ArrowUpRight : ArrowDownRight
@@ -45,7 +48,7 @@ export function StatCard({
           </p>
           {detail && <p className="mt-1.5 truncate text-[11px] text-muted-foreground">{detail}</p>}
           {deltaPercent !== undefined && deltaPercent !== null && (
-            <p className={cn("mt-2 flex items-center gap-1 text-[11px]", positive ? "text-success" : "text-destructive")}>
+            <p className={cn("mt-2 flex items-center gap-1 text-[11px]", (invertDelta ? !positive : positive) ? "text-success" : "text-destructive")}>
               <DeltaIcon className="size-3" aria-hidden="true" />
               <span data-admin-number>{Math.abs(deltaPercent).toFixed(1)}%</span>
               <span className="text-muted-foreground">{deltaLabel}</span>
