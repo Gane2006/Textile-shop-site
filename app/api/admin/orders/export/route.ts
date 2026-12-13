@@ -6,6 +6,7 @@ import { buildOrderWhere, parseOrderFilters } from "@/lib/admin-order-filters"
 import { clientIp } from "@/lib/request-guards"
 import { rateLimit } from "@/lib/rate-limit"
 import { logger } from "@/lib/logger"
+import { usdCentsToInrCents } from "@/lib/money"
 
 export const dynamic = "force-dynamic"
 
@@ -86,12 +87,12 @@ export async function GET(req: Request) {
         order.email,
         order.status,
         order.paymentStatus,
-        order.subtotalCents,
-        order.discountCents,
-        order.shippingCents,
-        order.taxCents,
-        order.totalCents,
-        order.currency,
+        order.subtotalCents === 0 ? 0 : usdCentsToInrCents(order.subtotalCents),
+        order.discountCents === 0 ? 0 : usdCentsToInrCents(order.discountCents),
+        order.shippingCents === 0 ? 0 : usdCentsToInrCents(order.shippingCents),
+        order.taxCents === 0 ? 0 : usdCentsToInrCents(order.taxCents),
+        order.totalCents === 0 ? 0 : usdCentsToInrCents(order.totalCents),
+        "INR",
         order.discountCode,
         order.trackingNumber,
         order.fitGuarantee ? "yes" : "no",

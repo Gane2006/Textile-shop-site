@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { LayoutDashboard, Package, MapPin, Heart, Bookmark, Ruler, UserCircle, Eye, LogOut, ShieldCheck } from "lucide-react"
+import { LayoutDashboard, Package, Truck, MapPin, Heart, Bookmark, Ruler, UserCircle, Eye, LogOut, ShieldCheck } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { apiFetch } from "@/lib/client-api"
 import { toast } from "sonner"
@@ -10,6 +10,7 @@ import { toast } from "sonner"
 const items = [
   { href: "/account", label: "Overview", icon: LayoutDashboard, exact: true },
   { href: "/account/orders", label: "Orders", icon: Package },
+  { href: "/track-order", label: "Track Order", icon: Truck },
   { href: "/account/addresses", label: "Addresses", icon: MapPin },
   { href: "/account/wishlist", label: "Wishlist", icon: Heart },
   { href: "/account/saved", label: "Saved for Later", icon: Bookmark },

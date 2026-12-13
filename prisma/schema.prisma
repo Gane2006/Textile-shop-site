@@ -50,9 +50,13 @@ model Product {
   specs            Json // Record<string,string>
   image            String
   images           Json
+  createdVia       String              @default("admin") // admin | telegram
+  createdBy        String? // admin customer id or telegram user id
   createdAt        DateTime            @default(now())
   updatedAt        DateTime            @updatedAt
   variants         Variant[]
+  productImages    ProductImage[]
+  stockCells       ProductStockCell[]
   reviews          Review[]
   questions        Question[]
   bundleWith       Bundle[]            @relation("BundleSource")
@@ -514,5 +518,75 @@ model SearchLog {
   createdAt DateTime @default(now())
 
   @@index([query])
+  @@index([createdAt])
+}
+
+// ─────────────────────────────────────────────────────────────
+// Telegram product management
+// ─────────────────────────────────────────────────────────────
+
+/// Permanent product images. Product.image / Product.images remain the
+/// denormalised fields the storefront already reads; this table keeps the
+/// storage public id so uploaded assets can be cleaned up or replaced.
+model ProductImage {
+  id         String   @id @default(cuid())
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url        String
+  publicId   String?
+  displayOrder Int    @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([productId])
+}
+
+/// Exact colour × size stock matrix supplied through Telegram. Size and colour
+/// Variant rows are kept in sync as sums so the existing cart/inventory flow
+/// keeps working, while this table retains per-combination quantities.
+model ProductStockCell {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  color     String
+  size      String
+  stock     Int     @default(0)
+
+  @@unique([productId, color, size])
+  @@index([productId])
+}
+
+/// One active conversation per Telegram user. sessionData is the JSON draft
+/// and next step; expiresAt lets abandoned conversations be discarded safely.
+model TelegramSession {
+  id             String   @id @default(cuid())
+  telegramUserId String   @unique
+  chatId         String
+  step           String   @default("idle")
+  sessionData    Json?
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([expiresAt])
+}
+
+/// Idempotency ledger for webhook/polling deliveries.
+model TelegramUpdate {
+  // Telegram update ids are 64-bit and will eventually exceed Int32.
+  updateId   BigInt   @id
+  receivedAt DateTime @default(now())
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  actorType  String // admin | staff | telegram | system
+  actorId    String?
+  action     String
+  entityType String
+  entityId   String?
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  @@index([entityType, entityId])
   @@index([createdAt])
 }

@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import type { Product } from "@/types"
-import { ProductCard } from "@/components/storefront/product-card"
+import { ProductRail } from "@/components/storefront/product-rail"
 
 interface DealsCountdownProps {
   products: Product[]
@@ -83,23 +83,25 @@ export function DealsCountdown({ products }: DealsCountdownProps) {
     <div ref={sectionRef}>
       <div className="mb-4 flex items-center gap-3">
         {timeLeft !== null ? (
-          <span
-            className="rounded-sm bg-destructive px-2 py-1 text-xs font-bold uppercase tracking-wider text-white"
-            suppressHydrationWarning
-          >
-            Ends in {timeLeft}
+          <span className="inline-flex items-center gap-2 border border-rule bg-card px-3 py-1.5 text-xs text-foreground">
+            <span className="size-1.5 bg-madder" aria-hidden="true" />
+            <span>Ends in</span>
+            <span className="font-mono tabular-nums" suppressHydrationWarning>
+              {timeLeft}
+            </span>
           </span>
         ) : (
-          <span className="rounded-sm bg-muted px-2 py-1 text-xs font-bold uppercase tracking-wider text-muted-foreground">
+          <span className="inline-flex items-center border border-rule bg-card px-3 py-1.5 text-xs text-muted-foreground">
             Deal ended
           </span>
         )}
       </div>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
-        {products.map((product) => (
-          <ProductCard key={product.id} product={product} />
-        ))}
-      </div>
+      <ProductRail
+        products={products}
+        ariaLabel="Today's deals"
+        autoScroll
+        itemClassName="basis-[70%] sm:basis-[40%] md:basis-[30%] lg:basis-[22%]"
+      />
     </div>
   )
 }

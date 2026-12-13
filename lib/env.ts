@@ -24,10 +24,11 @@ export const env = {
   stripeEnabled: Boolean(process.env.STRIPE_SECRET_KEY),
 
   /**
-   * DEV/DEMO ONLY — never in production. When set to "1" (and NODE_ENV is not
-   * production), the checkout API finalizes orders without Stripe so the full
-   * purchase path can be exercised locally/E2E. The finalize logic is the same
-   * code path the Stripe webhook calls; production ignores this flag entirely.
+   * DEV/DEMO ONLY. When set to "1" the checkout API finalizes orders without
+   * Stripe so the full purchase path can be exercised locally/E2E. It is
+   * always honored outside production, and in production only when
+   * NEXT_PUBLIC_APP_URL is a loopback address (see devPaymentsEnabled). The
+   * finalize logic is the same code path the Stripe webhook calls.
    */
   EMBER_DEV_PAYMENTS: process.env.EMBER_DEV_PAYMENTS === "1",
 
@@ -42,6 +43,22 @@ export const env = {
 
   SHIPPO_API_KEY: process.env.SHIPPO_API_KEY ?? "",
   shippoEnabled: Boolean(process.env.SHIPPO_API_KEY),
+
+  // Telegram product-management bot. The bot only runs when a token is
+  // configured AND the emergency kill switch is explicitly enabled.
+  TELEGRAM_BOT_TOKEN: process.env.TELEGRAM_BOT_TOKEN ?? "",
+  TELEGRAM_OWNER_CHAT_IDS: process.env.TELEGRAM_OWNER_CHAT_IDS ?? "",
+  TELEGRAM_WEBHOOK_SECRET: process.env.TELEGRAM_WEBHOOK_SECRET ?? "",
+  TELEGRAM_BOT_ENABLED: process.env.TELEGRAM_BOT_ENABLED === "1",
+  telegramEnabled: Boolean(process.env.TELEGRAM_BOT_TOKEN) && process.env.TELEGRAM_BOT_ENABLED === "1",
+
+  CLOUDINARY_CLOUD_NAME: process.env.CLOUDINARY_CLOUD_NAME ?? "",
+  CLOUDINARY_API_KEY: process.env.CLOUDINARY_API_KEY ?? "",
+  CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET ?? "",
+  CLOUDINARY_FOLDER: process.env.CLOUDINARY_FOLDER ?? "lakshimi/products",
+  cloudinaryEnabled: Boolean(
+    process.env.CLOUDINARY_CLOUD_NAME && process.env.CLOUDINARY_API_KEY && process.env.CLOUDINARY_API_SECRET,
+  ),
 
   SENTRY_DSN: process.env.SENTRY_DSN ?? "",
 

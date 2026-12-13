@@ -17,7 +17,6 @@ export function VerifyEmailClient({ token }: { token: string }) {
         setState("error")
         setMessage(err instanceof ApiError ? err.message : "This verification link is invalid or has expired.")
       })
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token])
 
   if (state === "verifying") {

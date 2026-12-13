@@ -12,7 +12,7 @@ export default function TermsPage() {
     <ContentShell title="Terms of Service" lede="The plain-English agreement for using this store. Not legal advice; it's the contract you accept when you check out." updated="November 2026">
       <h2>Orders and payment</h2>
       <ul>
-        <li>Prices are shown in USD (or your selected currency, which is display-only; settlement currency is USD). Taxes and shipping are computed at checkout.</li>
+        <li>All prices are shown in Indian Rupees (INR). Taxes and shipping are computed at checkout.</li>
         <li>Every order starts as <em>pending</em> and is only <em>paid/confirmed</em> when the payment provider confirms it. Inventory is reserved at checkout and released if payment fails.</li>
         <li>We may cancel and refund orders that fail fraud screening or can&apos;t be fulfilled (e.g. stock miscount). Cancelled paid orders are refunded in full.</li>
       </ul>

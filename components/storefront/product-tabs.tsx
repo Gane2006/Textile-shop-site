@@ -476,7 +476,9 @@ export function ProductTabs({ product, specs, reviews, questions }: ProductTabsP
             </div>
           ) : (
             <p className="py-4 text-center text-sm text-muted-foreground">
-              No {starFilter}-star reviews found.
+              {starFilter !== null
+                ? `No ${starFilter}-star reviews found.`
+                : "No reviews yet — be the first to review this product."}
             </p>
           )}
 

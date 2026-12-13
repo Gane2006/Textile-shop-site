@@ -13,21 +13,16 @@ const brands = [
 
 export function BrandStrip() {
   return (
-    <div>
-      <h2 className="mb-4 text-lg font-semibold tracking-tight text-foreground sm:text-xl">
-        Shop by Brand
-      </h2>
-      <div className="flex items-center gap-3 overflow-x-auto py-2">
-        {brands.map((brand) => (
-          <Link
-            key={brand}
-            href={`/products?brand=${encodeURIComponent(brand)}`}
-            className="shrink-0 rounded-full border border-border px-4 py-1.5 text-sm font-semibold uppercase tracking-widest text-foreground/70 transition-colors hover:border-foreground hover:text-foreground"
-          >
-            {brand}
-          </Link>
-        ))}
-      </div>
+    <div className="flex flex-wrap gap-2">
+      {brands.map((brand) => (
+        <Link
+          key={brand}
+          href={`/products?brand=${encodeURIComponent(brand)}`}
+          className="inline-flex min-h-11 items-center border border-rule bg-card px-3 text-sm font-medium text-foreground/80 transition-colors hover:border-foreground/40 hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          {brand}
+        </Link>
+      ))}
     </div>
   )
 }

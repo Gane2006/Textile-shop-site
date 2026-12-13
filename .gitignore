@@ -46,8 +46,14 @@ prisma/dev.db*
 prisma/test.db*
 *.db-journal
 
+# runtime-uploaded images (local fallback when Cloudinary is not configured)
+/public/uploads/
+
 # test artifacts
 /test-results/
 /playwright-report/
 /coverage/
 e2e/.auth/
+
+# locally vendored OpenCode plugin (GodMode)
+/.godmode/

@@ -1,7 +1,6 @@
 import Link from "next/link"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
-import Image from "next/image"
 import { ProductGallery } from "@/components/storefront/product-gallery"
 import { ProductTabs } from "@/components/storefront/product-tabs"
 import { ProductCard } from "@/components/storefront/product-card"
@@ -10,6 +9,7 @@ import { PdpRecentlyViewed } from "@/components/storefront/pdp-recently-viewed"
 import { FrequentlyBoughtTogether } from "@/components/storefront/frequently-bought-together"
 import { PdpClient } from "@/components/storefront/pdp-client"
 import { ReviewSnapshot } from "@/components/storefront/review-snapshot"
+import { usdCentsToInrCents } from "@/lib/money"
 import { Star, StarHalf } from "lucide-react"
 import {
   getProductBySlug,
@@ -17,25 +17,23 @@ import {
   getApprovedQuestions,
   getBundleCompanions,
   getRelatedProducts,
-  listActiveProducts,
 } from "@/lib/repositories/catalog"
 
 interface ProductDetailPageProps {
   params: Promise<{ slug: string }>
 }
 
-export const revalidate = 300 // ISR — stock/price freshness traded for catalog-scale caching
-
-export async function generateStaticParams() {
-  const products = await listActiveProducts().catch(() => [])
-  return products.map((p) => ({ slug: p.slug }))
-}
+// Always render from the live catalogue so stock/price/status changes made in
+// Telegram or the admin dashboard are reflected immediately.
+export const dynamic = "force-dynamic"
 
 export async function generateMetadata({ params }: ProductDetailPageProps): Promise<Metadata> {
   const { slug } = await params
   const product = await getProductBySlug(slug).catch(() => null)
-  if (!product) return { title: "Product" }
-  const price = product.salePrice ?? product.price
+  // Throw notFound() here too so unpublished/unknown slugs get a real 404
+  // status instead of a streamed 200 page with "not found" content.
+  if (!product) notFound()
+  const price = usdCentsToInrCents(Math.round((product.salePrice ?? product.price) * 100)) / 100
   return {
     title: product.name,
     description: product.description,
@@ -46,7 +44,7 @@ export async function generateMetadata({ params }: ProductDetailPageProps): Prom
     },
     other: {
       "product:price:amount": String(price),
-      "product:price:currency": "USD",
+      "product:price:currency": "INR",
     },
   }
 }
@@ -79,8 +77,8 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
       : undefined,
     offers: {
       "@type": "Offer",
-      price: (product.salePrice ?? product.price).toFixed(2),
-      priceCurrency: "USD",
+      price: (usdCentsToInrCents(Math.round((product.salePrice ?? product.price) * 100)) / 100).toFixed(2),
+      priceCurrency: "INR",
       availability: product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
     },
@@ -108,11 +106,11 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
         <div className="flex flex-col gap-4">
           <div>
-            <p className="text-sm font-bold text-foreground mb-1">{product.brand}</p>
             <div className="flex items-center gap-2">
               <h1 className="font-heading text-2xl font-bold text-foreground sm:text-3xl">{product.name}</h1>
               <ShareButton title={product.name} />
             </div>
+            <p className="text-sm text-muted-foreground mt-1">{product.brand}</p>
           </div>
 
           {/* Rating */}

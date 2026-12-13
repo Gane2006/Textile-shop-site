@@ -8,7 +8,7 @@ import { BellRing, Loader2, Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { apiFetch, ApiError } from "@/lib/client-api"
-import { formatMoney } from "@/lib/money"
+import { formatInr } from "@/lib/money"
 import { DataTable, type DataTableColumn } from "@/components/admin/data-table"
 import { ProductFormDialog, type CategoryOption } from "@/components/admin/product-form-dialog"
 import { StatusPill } from "@/components/admin/status-pill"
@@ -38,7 +38,15 @@ export type ProductRow = {
   stock: number
   status: string
   demandCount: number
-  variants: Array<{ id: string; label: string; sku: string; stock: number }>
+  variants: Array<{
+    id: string
+    name: string
+    type: string
+    value: string
+    label: string
+    sku: string
+    stock: number
+  }>
 }
 
 function StockChip({ stock }: { stock: number }) {
@@ -111,11 +119,11 @@ export function ProductsTable({ rows, categories }: { rows: ProductRow[]; catego
         cell: (row) => (
           <div className="whitespace-nowrap">
             <span data-admin-number className="font-medium">
-              {formatMoney(row.salePriceCents ?? row.priceCents, row.currency)}
+              {formatInr(row.salePriceCents ?? row.priceCents)}
             </span>
             {row.salePriceCents !== null && (
               <span data-admin-number className="ml-1 text-[11px] text-muted-foreground line-through">
-                {formatMoney(row.priceCents, row.currency)}
+                {formatInr(row.priceCents)}
               </span>
             )}
           </div>

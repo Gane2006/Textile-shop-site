@@ -6,32 +6,46 @@ import { ShoppingCart } from "lucide-react"
 import { useCart } from "@/context/cart-context"
 import { toast } from "sonner"
 import type { Product } from "@/types"
+import type { SelectedVariant } from "@/lib/validators"
 import { useCurrency } from "@/components/currency-provider"
 
 interface StickyCartBarProps {
   product: Product
   targetRef: React.RefObject<HTMLDivElement | null>
+  selectedSizeLabel?: string | null
+  sizeSelectorId?: string
+  selectedVariants?: SelectedVariant[]
 }
 
-export function StickyCartBar({ product, targetRef }: StickyCartBarProps) {
-  const [visible, setVisible] = useState(false)
+export function StickyCartBar({ product, targetRef, selectedSizeLabel, sizeSelectorId, selectedVariants }: StickyCartBarProps) {
+  const [ctaVisible, setCtaVisible] = useState(true)
+  const [scrolled, setScrolled] = useState(false)
   const { addItem } = useCart()
   const { formatUsdCents } = useCurrency()
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 200)
+    onScroll()
+    window.addEventListener("scroll", onScroll, { passive: true })
+    return () => window.removeEventListener("scroll", onScroll)
+  }, [])
 
   useEffect(() => {
     const target = targetRef.current
     if (!target) return
 
     const observer = new IntersectionObserver(
-      ([entry]) => {
-        setVisible(!entry.isIntersecting)
-      },
-      { threshold: 0 }
+      ([entry]) => setCtaVisible(entry.isIntersecting),
+      { threshold: 0 },
     )
 
     observer.observe(target)
     return () => observer.disconnect()
   }, [targetRef])
+
+  // Only reveal the top bar once the shopper has scrolled past the hero, so
+  // it never covers the header on first paint.
+  const visible = scrolled && !ctaVisible
 
   if (!visible || product.stock === 0) return null
 
@@ -40,13 +54,13 @@ export function StickyCartBar({ product, targetRef }: StickyCartBarProps) {
 
   function handleAddToCart() {
     const hasSizes = product.variants.some((v) => v.type === "size")
-    if (hasSizes) {
-      const el = document.getElementById("pdp-size-selector")
+    if (hasSizes && !selectedSizeLabel) {
+      const el = sizeSelectorId ? document.getElementById(sizeSelectorId) : null
       if (el) el.scrollIntoView({ behavior: "smooth", block: "center" })
       toast.info("Choose a size first")
       return
     }
-    addItem({ productId: product.id })
+    addItem({ productId: product.id, selectedVariants })
     toast.success(`${product.name} added to cart`)
   }
 

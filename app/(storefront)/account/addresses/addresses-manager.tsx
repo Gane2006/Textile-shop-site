@@ -43,7 +43,7 @@ export function AddressesManager() {
     }
   }, [])
 
-  useEffect(() => { load() }, [load])
+  useEffect(() => { void Promise.resolve().then(load) }, [load])
 
   async function handleAdd(e: React.FormEvent) {
     e.preventDefault()

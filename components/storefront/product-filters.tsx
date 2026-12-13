@@ -84,7 +84,7 @@ function ShowMoreList<T extends { value: string }>({
       {hasMore && (
         <button
           onClick={() => setShowAll(!showAll)}
-          className="mt-2 text-xs font-medium text-primary hover:underline"
+          className="mt-2 inline-flex items-center text-xs font-medium text-primary hover:underline pointer-coarse:min-h-11"
         >
           {showAll ? "Show less" : `+ ${items.length - initialCount} more`}
         </button>
@@ -119,7 +119,7 @@ function SizeFacet({
                 onClick={() => !isDisabled && onToggle(opt.value)}
                 disabled={isDisabled}
                 className={cn(
-                  "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
+                  "rounded-md border px-3 py-1.5 text-xs font-medium transition-colors pointer-coarse:min-h-11 pointer-coarse:px-4",
                   isActive
                     ? "border-primary bg-primary text-primary-foreground"
                     : isDisabled

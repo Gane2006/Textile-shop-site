@@ -26,6 +26,9 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:reset": "prisma migrate reset --force && tsx prisma/seed.ts",
+    "telegram:poll": "node --env-file=.env scripts/telegram-poll.mjs",
+    "telegram:set-webhook": "node --env-file=.env scripts/telegram-set-webhook.mjs",
+    "telegram:delete-webhook": "node --env-file=.env scripts/telegram-delete-webhook.mjs",
     "postinstall": "prisma generate"
   },
   "dependencies": {

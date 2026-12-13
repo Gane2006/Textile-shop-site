@@ -34,12 +34,11 @@ export function SearchBar() {
   useEffect(() => {
     const q = query.trim()
     if (q.length < 2) {
-      setItems([])
-      setLoading(false)
+      queueMicrotask(() => { setItems([]); setLoading(false) })
       return
     }
     const id = ++requestId.current
-    setLoading(true)
+    queueMicrotask(() => setLoading(true))
     const handle = setTimeout(async () => {
       try {
         const res = await fetch(`/api/search/suggest?q=${encodeURIComponent(q)}`)
@@ -88,7 +87,7 @@ export function SearchBar() {
         autoComplete="off"
       />
       {query.trim() && open && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xl border border-border bg-card shadow-md">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 overflow-hidden rounded-xl border border-rule bg-card">
           {items.length > 0 ? (
             <>
               <ul className="py-1">
@@ -103,8 +102,8 @@ export function SearchBar() {
                         <Image src={product.image} alt="" fill sizes="32px" className="object-cover" />
                       </div>
                       <div className="min-w-0">
-                        <span className="line-clamp-1 font-medium text-foreground">{product.name}</span>
-                        <span className="ml-2 text-xs text-muted-foreground">{product.brand}</span>
+                        <span className="block line-clamp-1 font-medium text-foreground">{product.name}</span>
+                        <span className="block text-xs text-muted-foreground">{product.brand}</span>
                       </div>
                       <span className="ml-auto shrink-0 text-xs font-semibold text-foreground">
                         {formatUsdCents(product.salePriceCents ?? product.priceCents)}

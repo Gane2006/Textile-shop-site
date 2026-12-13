@@ -1,5 +1,6 @@
 import Link from "next/link"
 import Image from "next/image"
+
 import type { Product } from "@/types"
 import { PriceFromUsd } from "@/components/price"
 
@@ -13,44 +14,42 @@ const ugcEntries = [
 ]
 
 export function UGCGrid({ products }: { products: Product[] }) {
+  const items = ugcEntries.flatMap((entry) => {
+    const product = products.find((item) => item.id === entry.productId)
+    return product ? [{ ...entry, product }] : []
+  })
+
+  if (items.length === 0) return null
+
   return (
     <div>
-      <p className="mb-6 text-sm text-muted-foreground">
-        The Lakshimi Textiles edit — shop the pieces behind the looks. Tag <span className="font-medium text-foreground">@lakshimi</span> to be featured.
+      <p className="mb-6 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        The Lakshimi Textiles edit — shop the pieces behind the looks. Tag{" "}
+        <span className="font-medium text-foreground">@lakshimi</span> to be featured.
       </p>
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-        {ugcEntries.map((entry) => {
-          const product = products.find((p) => p.id === entry.productId)
-          if (!product) return null
-
-          const displayPrice = product.salePrice ?? product.price
-
-          return (
-            <Link
-              key={entry.imageId}
-              href={`/products/${product.slug}`}
-              className="group relative block aspect-square overflow-hidden focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <Image
-                src={`https://images.unsplash.com/photo-${entry.imageId}?w=400&h=400&fit=crop&auto=format`}
-                alt={entry.alt}
-                fill
-                sizes="(max-width: 640px) 50vw, 16vw"
-                className="object-cover transition-transform duration-500 group-hover:scale-105"
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+        {items.map(({ imageId, alt, product }) => (
+          <Link
+            key={imageId}
+            href={`/products/${product.slug}`}
+            className="group relative aspect-square overflow-hidden border border-rule bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          >
+            <Image
+              src={`https://images.unsplash.com/photo-${imageId}?w=800&h=800&fit=crop&auto=format&q=80`}
+              alt={alt}
+              fill
+              sizes="(max-width: 640px) 50vw, 33vw"
+              className="object-cover transition-transform duration-500 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+            />
+            <span className="absolute inset-x-0 bottom-0 translate-y-full bg-chalk/95 px-3 py-2 text-xs text-ink transition-transform duration-200 group-hover:translate-y-0 group-focus-visible:translate-y-0 motion-reduce:transition-none">
+              <span className="block font-medium">{product.name}</span>
+              <PriceFromUsd
+                usd={product.salePrice ?? product.price}
+                className="mt-0.5 block text-muted-foreground"
               />
-              <div className="absolute inset-0 bg-black/0 transition-colors group-hover:bg-black/40 group-focus-visible:bg-black/40" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
-                <span className="text-[10px] font-medium uppercase tracking-wider text-white/70">
-                  {product.brand}
-                </span>
-                <span className="mt-0.5 text-xs font-medium text-white">
-                  {product.name}
-                </span>
-                <PriceFromUsd usd={displayPrice} className="mt-1 text-xs font-semibold text-white" />
-              </div>
-            </Link>
-          )
-        })}
+            </span>
+          </Link>
+        ))}
       </div>
     </div>
   )

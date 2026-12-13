@@ -3,6 +3,7 @@ import { NextResponse } from "next/server"
 
 import { AuthError, requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { colorVariantRows, uniqueColorVariants } from "@/lib/admin-products"
 import { logger } from "@/lib/logger"
 import { clientIp, mutationGuard } from "@/lib/request-guards"
 import { rateLimit } from "@/lib/rate-limit"
@@ -93,10 +94,27 @@ export async function PATCH(req: Request, { params }: RouteContext) {
     data.images = [input.image]
   }
 
-  const product = await db.product.update({
-    where: { id },
-    data,
-    select: { id: true, name: true, sku: true, status: true },
+  // Colour variants are append-only: staff add new swatches in bulk without
+  // disturbing existing variant stock or order history.
+  const requestedColors = uniqueColorVariants(input.colorVariants)
+  const existingColors = requestedColors.length > 0
+    ? await db.variant.findMany({ where: { productId: id, type: "color" }, select: { value: true } })
+    : []
+  const existingValues = new Set(existingColors.map((variant) => variant.value.toLowerCase()))
+  const newColors = requestedColors.filter((color) => !existingValues.has(color.value.toLowerCase()))
+
+  const product = await db.$transaction(async (tx) => {
+    const updated = await tx.product.update({
+      where: { id },
+      data,
+      select: { id: true, name: true, sku: true, status: true },
+    })
+    if (newColors.length > 0) {
+      await tx.variant.createMany({
+        data: colorVariantRows(input.sku, newColors).map((variant) => ({ ...variant, productId: id })),
+      })
+    }
+    return updated
   })
 
   logger.info("admin.products.updated", {
@@ -104,10 +122,11 @@ export async function PATCH(req: Request, { params }: RouteContext) {
     sku: product.sku,
     previousSku: current.sku,
     status: product.status,
+    colorVariantsAdded: newColors.length,
     by: auth.staff.id,
   })
 
-  return NextResponse.json({ ok: true, product })
+  return NextResponse.json({ ok: true, product, colorVariantsAdded: newColors.length })
 }
 
 export async function DELETE(req: Request, { params }: RouteContext) {

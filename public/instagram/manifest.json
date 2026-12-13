@@ -1,0 +1,139 @@
+{
+  "sourceProfile": "https://www.instagram.com/sri_lakshmi_textiles_jkm/",
+  "fetchedAt": "2026-12-13",
+  "note": "Latest 12 grid items accessible unauthenticated (5 photos, 7 reel posters) at 640px. Product images mapped onto closest existing Men products garment-type-wise at owner request; product names/prices (USD seed) unchanged, so burned-in Rs. prices in photos differ from catalogue prices. POLOFIT keeps its Telegram gallery photos after the new primary. previousPrimaryImage records the replaced URL for rollback.",
+  "items": [
+    {
+      "n": 1,
+      "code": "DWnv5ntiHtx",
+      "type": "photo",
+      "classification": "non-product",
+      "visibleText": "WhatsApp number-change notice (old number banned; new 9597414203)",
+      "file": "/instagram/01-DWnv5ntiHtx.jpg",
+      "sourcePost": "https://www.instagram.com/p/DWnv5ntiHtx/",
+      "mappedToProductSlug": null,
+      "previousPrimaryImage": null
+    },
+    {
+      "n": 2,
+      "code": "Dg2jVuvkjbg",
+      "type": "photo",
+      "classification": "product",
+      "visibleText": "DRK navy embroidered shirt — Rs.299/-",
+      "file": "/instagram/02-Dg2jVuvkjbg.jpg",
+      "sourcePost": "https://www.instagram.com/p/Dg2jVuvkjbg/",
+      "mappedToProductSlug": "relaxed-linen-shirt",
+      "previousPrimaryImage": "https://images.unsplash.com/photo-1776633733518-d81137214dc9?w=600&h=800&fit=crop&auto=format"
+    },
+    {
+      "n": 3,
+      "code": "Dg18UvFy_e8",
+      "type": "reel poster",
+      "classification": "non-product",
+      "visibleText": "Sri Lakshmi Textiles shopfront, Bustand Road Jayankondam",
+      "file": "/instagram/03-Dg18UvFy_e8.jpg",
+      "sourcePost": "https://www.instagram.com/p/Dg18UvFy_e8/",
+      "mappedToProductSlug": null,
+      "previousPrimaryImage": null
+    },
+    {
+      "n": 4,
+      "code": "Dg1l6D4iMGl",
+      "type": "photo",
+      "classification": "product",
+      "visibleText": "DRK white floral-embroidered shirt — Rs.350/-",
+      "file": "/instagram/04-Dg1l6D4iMGl.jpg",
+      "sourcePost": "https://www.instagram.com/p/Dg1l6D4iMGl/",
+      "mappedToProductSlug": "graphic-print-tee",
+      "previousPrimaryImage": "https://images.unsplash.com/photo-1576566588028-4147f3842f27?w=600&h=800&fit=crop&auto=format"
+    },
+    {
+      "n": 5,
+      "code": "Dgzq7CiyBcM",
+      "type": "reel poster",
+      "classification": "product",
+      "visibleText": "OldMony striped shirt worn by model — Rs.299/-",
+      "file": "/instagram/05-Dgzq7CiyBcM.jpg",
+      "sourcePost": "https://www.instagram.com/p/Dgzq7CiyBcM/",
+      "mappedToProductSlug": "essential-crew-tee",
+      "previousPrimaryImage": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=600&h=800&fit=crop&auto=format"
+    },
+    {
+      "n": 6,
+      "code": "Dgxby5vycR3",
+      "type": "reel poster",
+      "classification": "product",
+      "visibleText": "Zipper T-shirt (YAMAHA graphic) held in shop — 250/-",
+      "file": "/instagram/06-Dgxby5vycR3.jpg",
+      "sourcePost": "https://www.instagram.com/p/Dgxby5vycR3/",
+      "mappedToProductSlug": "black-tshirt",
+      "previousPrimaryImage": "https://images.unsplash.com/photo-1583743814966-8936f5b7be1a?q=80&w=687&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D"
+    },
+    {
+      "n": 7,
+      "code": "DgxLjTkSAXD",
+      "type": "reel poster",
+      "classification": "product",
+      "visibleText": "Korean baggy pants held by shopkeeper — ₹299",
+      "file": "/instagram/07-DgxLjTkSAXD.jpg",
+      "sourcePost": "https://www.instagram.com/p/DgxLjTkSAXD/",
+      "mappedToProductSlug": "selvedge-denim-jeans",
+      "previousPrimaryImage": "https://images.unsplash.com/photo-1515459961680-58264ee27219?w=600&h=800&fit=crop&auto=format"
+    },
+    {
+      "n": 8,
+      "code": "DgwmSUSPSrH",
+      "type": "reel poster",
+      "classification": "product",
+      "visibleText": "Assorted plain long-sleeve tops on shop rail",
+      "file": "/instagram/08-DgwmSUSPSrH.jpg",
+      "sourcePost": "https://www.instagram.com/p/DgwmSUSPSrH/",
+      "mappedToProductSlug": "heavyweight-hoodie",
+      "previousPrimaryImage": "https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=600&h=800&fit=crop&auto=format"
+    },
+    {
+      "n": 9,
+      "code": "Dgumo0pEqIn",
+      "type": "photo",
+      "classification": "product",
+      "visibleText": "Linen Pant promotional graphic — ₹399/-",
+      "file": "/instagram/09-Dgumo0pEqIn.jpg",
+      "sourcePost": "https://www.instagram.com/p/Dgumo0pEqIn/",
+      "mappedToProductSlug": "slim-chinos",
+      "previousPrimaryImage": "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=600&h=800&fit=crop&auto=format"
+    },
+    {
+      "n": 10,
+      "code": "Dgudku9SPwk",
+      "type": "reel poster",
+      "classification": "product",
+      "visibleText": "Linen Pant folded in hand — Rs.399/-",
+      "file": "/instagram/10-Dgudku9SPwk.jpg",
+      "sourcePost": "https://www.instagram.com/p/Dgudku9SPwk/",
+      "mappedToProductSlug": "tailored-wool-trousers",
+      "previousPrimaryImage": "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=600&h=800&fit=crop&auto=format"
+    },
+    {
+      "n": 11,
+      "code": "DgsDaPxyeoz",
+      "type": "reel poster",
+      "classification": "non-product",
+      "visibleText": "Customers with parcels in Jayankondam",
+      "file": "/instagram/11-DgsDaPxyeoz.jpg",
+      "sourcePost": "https://www.instagram.com/p/DgsDaPxyeoz/",
+      "mappedToProductSlug": null,
+      "previousPrimaryImage": null
+    },
+    {
+      "n": 12,
+      "code": "DgpASfDko0i",
+      "type": "photo",
+      "classification": "product",
+      "visibleText": "Polofit Formal Pant promotional graphic — ₹299/-",
+      "file": "/instagram/12-DgpASfDko0i.jpg",
+      "sourcePost": "https://www.instagram.com/p/DgpASfDko0i/",
+      "mappedToProductSlug": "polofit-formal-pant",
+      "previousPrimaryImage": "/uploads/telegram/08bf080d-b2a1-4fb5-8ade-6dba705ee875.jpg"
+    }
+  ]
+}

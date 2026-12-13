@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { ContentShell } from "@/lib/content-page"
+import { formatInr } from "@/lib/money"
 
 export const metadata: Metadata = {
   title: "Sustainability",
@@ -21,7 +22,7 @@ export default function SustainabilityPage() {
       </ul>
 
       <h2>Shipping math</h2>
-      <p>Consolidating orders beats heroic packaging: free standard shipping over $100 is deliberately calibrated to encourage full-basket purchases over piecemeal re-orders. Packaging is right-sized cardboard; we don&apos;t write aspirational carbon-neutral labels we can&apos;t defend.</p>
+      <p>Consolidating orders beats heroic packaging: free standard shipping over {formatInr(10_000)} is deliberately calibrated to encourage full-basket purchases over piecemeal re-orders. Packaging is right-sized cardboard; we don&apos;t write aspirational carbon-neutral labels we can&apos;t defend.</p>
 
       <h2>What we haven&apos;t fixed</h2>
       <ul>

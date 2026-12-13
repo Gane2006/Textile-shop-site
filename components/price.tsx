@@ -2,7 +2,7 @@
 
 import { useCurrency } from "@/components/currency-provider"
 
-// Formats USD minor units in the shopper's display currency.
+// Formats catalogue minor units (stored in USD cents) as Indian Rupees.
 export function Price({ cents, className }: { cents: number; className?: string }) {
   const { formatUsdCents } = useCurrency()
   return <span className={className}>{formatUsdCents(cents)}</span>

@@ -217,9 +217,9 @@ async function main() {
   const day = 86_400_000
   const discounts = [
     { code: "WELCOME10", description: "10% off your first order", type: "percentage", value: 10, minOrderCents: 0, usageLimit: 0, usagePerCustomer: 1, applicableCategories: [], stackable: false, status: "active", expiresAt: new Date(now + 90 * day) },
-    { code: "VIP20", description: "VIP members: 20% off orders over $150", type: "percentage", value: 20, minOrderCents: 15_000, usageLimit: 500, usagePerCustomer: 2, applicableCategories: [], stackable: false, status: "active", expiresAt: new Date(now + 180 * day) },
+    { code: "VIP20", description: "VIP members: 20% off orders over ₹12,510", type: "percentage", value: 20, minOrderCents: 15_000, usageLimit: 500, usagePerCustomer: 2, applicableCategories: [], stackable: false, status: "active", expiresAt: new Date(now + 180 * day) },
     { code: "CLOTHES15", description: "15% off apparel (men + women)", type: "percentage", value: 15, minOrderCents: 0, usageLimit: 0, usagePerCustomer: 0, applicableCategories: ["men", "women"], stackable: true, status: "active", expiresAt: new Date(now + 60 * day) },
-    { code: "FREESHIP", description: "Free standard shipping (orders over $25)", type: "free_shipping", value: 0, minOrderCents: 2_500, usageLimit: 1000, usagePerCustomer: 3, applicableCategories: [], stackable: true, status: "active", expiresAt: new Date(now + 30 * day) },
+    { code: "FREESHIP", description: "Free standard shipping (orders over ₹2,085)", type: "free_shipping", value: 0, minOrderCents: 2_500, usageLimit: 1000, usagePerCustomer: 3, applicableCategories: [], stackable: true, status: "active", expiresAt: new Date(now + 30 * day) },
     { code: "SUMMER25", description: "Expired seasonal code (kept for audit history)", type: "percentage", value: 25, minOrderCents: 0, usageLimit: 100, usagePerCustomer: 1, applicableCategories: [], stackable: false, status: "expired", expiresAt: new Date(now - 30 * day) },
   ]
   for (const d of discounts) {

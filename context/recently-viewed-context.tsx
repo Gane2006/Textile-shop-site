@@ -27,16 +27,18 @@ export function RecentlyViewedProvider({ children }: { children: React.ReactNode
 
   // Hydrate from localStorage after mount (SSR renders an empty rail)
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const parsed = JSON.parse(raw) as Product[]
-        if (Array.isArray(parsed)) setItems(parsed.filter((p) => p && typeof p.id === "string").slice(0, MAX_ITEMS))
+    queueMicrotask(() => {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY)
+        if (raw) {
+          const parsed = JSON.parse(raw) as Product[]
+          if (Array.isArray(parsed)) setItems(parsed.filter((p) => p && typeof p.id === "string").slice(0, MAX_ITEMS))
+        }
+      } catch {
+        // corrupted entry — drop it
+        try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
       }
-    } catch {
-      // corrupted entry — drop it
-      try { localStorage.removeItem(STORAGE_KEY) } catch { /* ignore */ }
-    }
+    })
   }, [])
 
   const trackView = useCallback((product: Product) => {

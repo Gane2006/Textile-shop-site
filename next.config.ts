@@ -31,6 +31,7 @@ const nextConfig: NextConfig = {
   // Required for forbidden()/unauthorized() to emit real 401/403 statuses.
   experimental: { authInterrupts: true },
   images: {
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: "https",

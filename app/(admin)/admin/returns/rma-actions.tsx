@@ -6,7 +6,7 @@ import { Check, CircleCheck, Loader2, PackageCheck, Receipt, Truck, X } from "lu
 import { toast } from "sonner"
 
 import { apiFetch, ApiError } from "@/lib/client-api"
-import { formatMoney } from "@/lib/money"
+import { formatInr } from "@/lib/money"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -25,13 +25,11 @@ export function RmaActions({
   status,
   lines,
   refundCents,
-  currency,
 }: {
   rmaCode: string
   status: string
   lines: RmaLine[]
   refundCents: number
-  currency: string
 }) {
   const router = useRouter()
   const [pending, setPending] = React.useState<string | null>(null)
@@ -106,8 +104,7 @@ export function RmaActions({
           <p className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
             <span className="text-muted-foreground">Refund held for this RMA</span>
             <span>
-              <span data-admin-number className="font-medium">{formatMoney(refundCents, currency)}</span>
-              <span data-admin-mono className="ml-2 text-[10px] text-muted-foreground">{refundCents} cents</span>
+              <span data-admin-number className="font-medium">{formatInr(refundCents)}</span>
             </span>
           </p>
           <div className="mt-3 space-y-1.5">

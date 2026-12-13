@@ -37,7 +37,13 @@ export function PdpStickyWrapper({ product, selectedSizeLabel, sizeSelectorId, s
 
   return (
     <>
-      <StickyCartBar product={product} targetRef={ctaRef} />
+      <StickyCartBar
+        product={product}
+        targetRef={ctaRef}
+        selectedSizeLabel={selectedSizeLabel}
+        sizeSelectorId={sizeSelectorId}
+        selectedVariants={selectedVariants}
+      />
       <div ref={ctaRef}>
         <PdpActions product={product} selectedSizeLabel={selectedSizeLabel} sizeSelectorId={sizeSelectorId} selectedVariants={selectedVariants} onRequireSelection={onRequireSelection} />
       </div>

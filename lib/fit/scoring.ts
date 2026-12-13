@@ -228,7 +228,6 @@ function finalize(size: string, rawScore: number, notes: FitLineNote[], warnings
  */
 export function scoreSize(body: RawBodyDims, garment: GarmentMeasurements, preferredFit: PreferredFit = "true-to-size"): SizeFitScore {
   const hasTop = garment.chest != null
-  const hasBottom = garment.inseam != null && garment.chest == null
 
   if (hasTop && garment.inseam != null) {
     // Dress / jumpsuit — average the two paths

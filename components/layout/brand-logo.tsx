@@ -40,7 +40,7 @@ export function BrandLogo({
       {showText && (
         <span
           className={cn(
-            "font-heading font-semibold tracking-tight whitespace-nowrap",
+            "font-nav font-semibold tracking-tight whitespace-nowrap",
             size === "sm" ? "text-sm" : "text-base",
             tone === "sidebar" ? "text-[var(--admin-sidebar-fg)]" : "text-foreground",
             textClassName,

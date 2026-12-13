@@ -80,7 +80,7 @@ interface ResolvedLine {
 }
 
 /** Resolve a selection against the product's variant rows + current price. */
-async function resolveLine(productId: string, selectedVariants: SelectedVariant[], quantity: number): Promise<ResolvedLine> {
+async function resolveLine(productId: string, selectedVariants: SelectedVariant[]): Promise<ResolvedLine> {
   const product = await db.product.findUnique({
     where: { id: productId },
     include: { variants: true, category: { select: { slug: true } } },
@@ -94,7 +94,12 @@ async function resolveLine(productId: string, selectedVariants: SelectedVariant[
   let sizeTracked = false
 
   for (const selection of selectedVariants) {
-    const variant = product.variants.find((v) => v.type === selection.type && v.value.toLowerCase() === selection.value.toLowerCase())
+    const needle = selection.value.toLowerCase()
+    const variant = product.variants.find(
+      (v) =>
+        v.type === selection.type &&
+        (v.value.toLowerCase() === needle || v.name.toLowerCase() === needle),
+    )
     if (!variant) throw new CartError("variant_not_found", `"${selection.value}" is not a valid option for ${product.name}.`)
     adjustmentCents += variant.priceAdjustmentCents
     if (selection.type === "size") {
@@ -179,7 +184,7 @@ export async function getCartSnapshot(shippingMethod: ShippingMethodId = "standa
 
   for (const item of cartItems) {
     const selectedVariants = parseSelected(item.selectedVariants)
-    const resolved = await resolveLine(item.productId, selectedVariants, item.quantity)
+    const resolved = await resolveLine(item.productId, selectedVariants)
     const base = resolved.product.salePriceCents ?? resolved.product.priceCents
     const unitPriceCents = Math.max(0, base + resolved.adjustmentCents)
     const listPriceCents = resolved.product.priceCents + resolved.adjustmentCents
@@ -309,7 +314,7 @@ async function ensureCart(): Promise<{ cartId: string; customerId: string | null
 
 export async function addToCart(input: { productId: string; quantity: number; selectedVariants: SelectedVariant[] }) {
   const { cartId } = await ensureCart()
-  const resolved = await resolveLine(input.productId, input.selectedVariants, input.quantity)
+  const resolved = await resolveLine(input.productId, input.selectedVariants)
   const available = await availableStock(input.productId, resolved.variantId)
 
   const signature = variantSignature(input.selectedVariants)
@@ -345,7 +350,7 @@ export async function updateCartItemQuantity(lineId: string, quantity: number) {
     await db.cartItem.delete({ where: { id: lineId } })
     return getCartSnapshot()
   }
-  const resolved = await resolveLine(line.productId, parseSelected(line.selectedVariants), quantity)
+  const resolved = await resolveLine(line.productId, parseSelected(line.selectedVariants))
   const available = await availableStock(line.productId, resolved.variantId)
   if (quantity > available) throw new CartError("insufficient_stock", `Only ${available} left in stock.`)
   await db.cartItem.update({ where: { id: lineId }, data: { quantity } })
@@ -384,7 +389,6 @@ export async function removeDiscountCode(code: string) {
 
 export async function saveLineForLater(lineId: string) {
   const { cartId, customerId } = await ensureCart()
-  const identity = await currentIdentity()
   const line = await db.cartItem.findUnique({ where: { id: lineId } })
   if (!line || line.cartId !== cartId) throw new CartError("line_not_found", "That cart line no longer exists.")
   const guestKey = customerId ? null : await ensureGuestKey()
@@ -404,14 +408,13 @@ export async function saveLineForLater(lineId: string) {
 
 export async function restoreSavedLine(savedId: string) {
   const { cartId, customerId } = await ensureCart()
-  const identity = await currentIdentity()
   const guestKey = await getGuestKey()
   const saved = await db.savedForLaterItem.findUnique({ where: { id: savedId } })
   if (!saved) throw new CartError("saved_not_found", "That saved item no longer exists.")
   const owns = customerId ? saved.customerId === customerId : saved.sessionId === guestKey
   if (!owns) throw new CartError("saved_not_found", "That saved item no longer exists.")
   const selectedVariants = parseSelected(saved.selectedVariants)
-  const resolved = await resolveLine(saved.productId, selectedVariants, saved.quantity)
+  const resolved = await resolveLine(saved.productId, selectedVariants)
   const available = await availableStock(saved.productId, resolved.variantId)
   if (saved.quantity > available) throw new CartError("insufficient_stock", "That item is out of stock right now.")
   const signature = variantSignature(selectedVariants)
@@ -432,7 +435,6 @@ export async function restoreSavedLine(savedId: string) {
 
 export async function removeSavedLine(savedId: string) {
   const { customerId } = await ensureCart()
-  const identity = await currentIdentity()
   const guestKey = await getGuestKey()
   await db.savedForLaterItem.deleteMany({ where: customerId ? { id: savedId, customerId } : { id: savedId, sessionId: guestKey ?? "" } })
   return getCartSnapshot()

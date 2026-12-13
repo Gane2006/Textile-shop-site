@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Input } from "@/components/ui/input"
 import { Loader2, Check } from "lucide-react"
@@ -13,7 +13,11 @@ export function StockEditor({ productId, variantId, label, stock, compact = fals
   const [saving, setSaving] = useState(false)
   const [saved, setSaved] = useState(false)
 
-  useEffect(() => { setValue(String(stock)) }, [stock])
+  const [prevStock, setPrevStock] = useState(stock)
+  if (stock !== prevStock) {
+    setPrevStock(stock)
+    setValue(String(stock))
+  }
 
   async function commit() {
     const n = Number(value)

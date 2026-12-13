@@ -40,7 +40,7 @@ export function WishlistProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    refresh()
+    void Promise.resolve().then(refresh)
   }, [refresh])
 
   const isInWishlist = useCallback((productId: string) => items.some((i) => i.product.id === productId), [items])

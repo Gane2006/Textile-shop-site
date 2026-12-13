@@ -4,7 +4,7 @@ import { notFound } from "next/navigation"
 import { ArrowLeft, ClipboardList, CreditCard, MapPin, Package, Truck, UserRound } from "lucide-react"
 
 import { db } from "@/lib/db"
-import { formatMoney } from "@/lib/money"
+import { formatInr } from "@/lib/money"
 import { AdminPage } from "@/components/admin/admin-page"
 import { EmptyState } from "@/components/admin/empty-state"
 import { StatusPill } from "@/components/admin/status-pill"
@@ -145,19 +145,19 @@ export default async function AdminOrderDetailPage({
                   {item.variantLabel && <span className="block text-xs text-muted-foreground">{item.variantLabel}</span>}
                 </td>
                 <td data-admin-number className="py-2 text-right">{item.quantity}</td>
-                <td data-admin-number className="py-2 text-right">{formatMoney(item.unitPriceCents, order.currency)}</td>
-                <td data-admin-number className="py-2 text-right">{formatMoney(item.unitPriceCents * item.quantity, order.currency)}</td>
+                <td data-admin-number className="py-2 text-right">{formatInr(item.unitPriceCents)}</td>
+                <td data-admin-number className="py-2 text-right">{formatInr(item.unitPriceCents * item.quantity)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       <div className="mt-6 ml-auto max-w-xs space-y-1.5 text-sm">
-        <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span data-admin-number>{formatMoney(order.subtotalCents, order.currency)}</span></div>
-        {order.discountCents > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Discount {order.discountCode && `(${order.discountCode})`}</span><span data-admin-number>−{formatMoney(order.discountCents, order.currency)}</span></div>}
-        <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span data-admin-number>{formatMoney(order.shippingCents, order.currency)}</span></div>
-        <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span data-admin-number>{formatMoney(order.taxCents, order.currency)}</span></div>
-        <div className="flex justify-between border-t border-border pt-2 font-heading text-base font-semibold"><span>Total</span><span data-admin-number>{formatMoney(order.totalCents, order.currency)}</span></div>
+        <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span data-admin-number>{formatInr(order.subtotalCents)}</span></div>
+        {order.discountCents > 0 && <div className="flex justify-between"><span className="text-muted-foreground">Discount {order.discountCode && `(${order.discountCode})`}</span><span data-admin-number>−{formatInr(order.discountCents)}</span></div>}
+        <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span data-admin-number>{formatInr(order.shippingCents)}</span></div>
+        <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span data-admin-number>{formatInr(order.taxCents)}</span></div>
+        <div className="flex justify-between border-t border-border pt-2 font-heading text-base font-semibold"><span>Total</span><span data-admin-number>{formatInr(order.totalCents)}</span></div>
       </div>
       <p className="mt-8 border-t border-border pt-4 text-center text-xs text-muted-foreground">
         Payment: {order.paymentStatus} · Thank you for shopping with Lakshimi Textiles.
@@ -245,8 +245,8 @@ export default async function AdminOrderDetailPage({
                             </div>
                           </td>
                           <td data-admin-number className="px-3 py-2.5 text-right">{item.quantity}</td>
-                          <td data-admin-number className="px-3 py-2.5 text-right text-muted-foreground">{formatMoney(item.unitPriceCents, order.currency)}</td>
-                          <td data-admin-number className="px-3 py-2.5 text-right font-medium">{formatMoney(item.unitPriceCents * item.quantity, order.currency)}</td>
+                          <td data-admin-number className="px-3 py-2.5 text-right text-muted-foreground">{formatInr(item.unitPriceCents)}</td>
+                          <td data-admin-number className="px-3 py-2.5 text-right font-medium">{formatInr(item.unitPriceCents * item.quantity)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -337,15 +337,15 @@ export default async function AdminOrderDetailPage({
               <CreditCard className="size-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent className="space-y-1.5 text-sm">
-              <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span data-admin-number>{formatMoney(order.subtotalCents, order.currency)}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span data-admin-number>{formatMoney(-order.discountCents, order.currency)}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span data-admin-number>{formatMoney(order.shippingCents, order.currency)}</span></div>
-              <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span data-admin-number>{formatMoney(order.taxCents, order.currency)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Subtotal</span><span data-admin-number>{formatInr(order.subtotalCents)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Discount</span><span data-admin-number>{formatInr(-order.discountCents)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Shipping</span><span data-admin-number>{formatInr(order.shippingCents)}</span></div>
+              <div className="flex justify-between"><span className="text-muted-foreground">Tax</span><span data-admin-number>{formatInr(order.taxCents)}</span></div>
               <div className="mt-2 flex justify-between border-t border-border pt-2 font-heading text-base font-semibold">
-                <span>Total</span><span data-admin-number>{formatMoney(order.totalCents, order.currency)}</span>
+                <span>Total</span><span data-admin-number>{formatInr(order.totalCents)}</span>
               </div>
               <p className="pt-2 text-[11px] text-muted-foreground">
-                Method: {order.shippingMethod} · Currency: {order.currency}
+                Method: {order.shippingMethod} · Currency: INR
                 {order.stripePaymentIntentId ? " · Stripe payment recorded" : " · No Stripe payment intent"}
               </p>
             </CardContent>

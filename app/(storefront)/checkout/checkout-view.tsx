@@ -7,7 +7,6 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Separator } from "@/components/ui/separator"
 import { Loader2, Lock, ShieldCheck, Truck, AlertCircle, LogIn } from "lucide-react"
 import { useCart } from "@/context/cart-context"
 import { useCurrency } from "@/components/currency-provider"
@@ -118,12 +117,12 @@ export function CheckoutView({
         },
       )
       if (res.url) {
-        window.location.href = res.url
+        window.location.assign(res.url)
         return
       }
       if (res.dev && res.orderNumber) {
         await refresh()
-        window.location.href = `/checkout/success?order=${encodeURIComponent(res.orderNumber)}`
+        window.location.assign(`/checkout/success?order=${encodeURIComponent(res.orderNumber)}`)
         return
       }
       setError("Checkout is unavailable right now.")

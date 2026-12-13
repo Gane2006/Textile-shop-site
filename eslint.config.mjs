@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored OpenCode plugin (third-party, not application code)
+    ".godmode/**",
   ]),
 ]);
 

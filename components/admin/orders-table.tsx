@@ -7,7 +7,7 @@ import { ArrowDown, ArrowUp, ChevronRight, ChevronsUpDown, Loader2 } from "lucid
 import { toast } from "sonner"
 
 import { apiFetch, ApiError } from "@/lib/client-api"
-import { formatMoney } from "@/lib/money"
+import { formatInr } from "@/lib/money"
 import { ordersQuery, type OrderFilters, type OrderSort } from "@/lib/admin-order-filters"
 import { cn } from "@/lib/utils"
 import { StatusPill } from "@/components/admin/status-pill"
@@ -215,7 +215,7 @@ export function OrdersTable({
                   <TableCell><StatusPill status={row.paymentStatus} /></TableCell>
                   <TableCell><StatusPill status={row.status} /></TableCell>
                   <TableCell data-admin-number className="text-right text-muted-foreground">{row.itemCount}</TableCell>
-                  <TableCell data-admin-number className="text-right font-medium">{formatMoney(row.totalCents, row.currency)}</TableCell>
+                  <TableCell data-admin-number className="text-right font-medium">{formatInr(row.totalCents)}</TableCell>
                   <TableCell>
                     <Link
                       href={`/admin/orders/${row.id}`}

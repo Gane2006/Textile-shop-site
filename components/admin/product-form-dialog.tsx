@@ -2,11 +2,11 @@
 
 import * as React from "react"
 import { useRouter } from "next/navigation"
-import { Loader2 } from "lucide-react"
+import { Loader2, Plus, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 
 import { apiFetch, ApiError } from "@/lib/client-api"
-import { roundHalfUp } from "@/lib/money"
+import { inrCentsToUsdCents, roundHalfUp, usdCentsToInrCents } from "@/lib/money"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -32,6 +32,7 @@ export type ProductFormProduct = {
   status: string
   image: string
   description: string
+  variants: Array<{ id: string; name: string; type: string; value: string; stock: number }>
 }
 
 type FormState = {
@@ -45,6 +46,12 @@ type FormState = {
   status: string
   image: string
   description: string
+}
+
+type ColorDraft = {
+  name: string
+  value: string
+  stock: string
 }
 
 function emptyForm(categories: CategoryOption[]): FormState {
@@ -68,8 +75,8 @@ function formFromProduct(product: ProductFormProduct): FormState {
     sku: product.sku,
     categoryId: product.categoryId,
     brand: product.brand,
-    price: (product.priceCents / 100).toFixed(2),
-    salePrice: product.salePriceCents === null ? "" : (product.salePriceCents / 100).toFixed(2),
+    price: (usdCentsToInrCents(product.priceCents) / 100).toFixed(2),
+    salePrice: product.salePriceCents === null ? "" : (usdCentsToInrCents(product.salePriceCents) / 100).toFixed(2),
     stock: String(product.stock),
     status: product.status,
     image: product.image,
@@ -78,10 +85,14 @@ function formFromProduct(product: ProductFormProduct): FormState {
 }
 
 function parseCents(value: string): number | null {
-  const normalized = value.trim().replace(/[$,\s]/g, "")
+  const normalized = value.trim().replace(/[₹$,\s]/g, "")
   if (!/^\d+(\.\d{1,2})?$/.test(normalized)) return null
   const cents = roundHalfUp(Number(normalized) * 100)
   return Number.isSafeInteger(cents) ? cents : null
+}
+
+function emptyColor(): ColorDraft {
+  return { name: "", value: "#000000", stock: "0" }
 }
 
 /**
@@ -104,32 +115,65 @@ export function ProductFormDialog({
   const [form, setForm] = React.useState<FormState>(() =>
     product ? formFromProduct(product) : emptyForm(categories),
   )
+  const [colors, setColors] = React.useState<ColorDraft[]>([])
   const editing = product !== null
+  const existingColors = React.useMemo(
+    () => (product?.variants ?? []).filter((variant) => variant.type === "color"),
+    [product],
+  )
 
   function setField(key: keyof FormState, value: string) {
     setForm((current) => ({ ...current, [key]: value }))
   }
 
+  function addColor() {
+    setColors((current) => [...current, emptyColor()])
+  }
+
+  function updateColor(index: number, key: keyof ColorDraft, value: string) {
+    setColors((current) => current.map((color, i) => (i === index ? { ...color, [key]: value } : color)))
+  }
+
+  function removeColor(index: number) {
+    setColors((current) => current.filter((_, i) => i !== index))
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    const priceCents = parseCents(form.price)
-    const salePriceCents = form.salePrice.trim() ? parseCents(form.salePrice) : null
+    const priceInrCents = parseCents(form.price)
+    const salePriceInrCents = form.salePrice.trim() ? parseCents(form.salePrice) : null
 
-    if (priceCents === null) {
+    if (priceInrCents === null) {
       toast.error("Enter a valid price using at most two decimal places.")
       return
     }
-    if (form.salePrice.trim() && salePriceCents === null) {
+    if (form.salePrice.trim() && salePriceInrCents === null) {
       toast.error("Enter a valid sale price using at most two decimal places.")
       return
     }
-    if (salePriceCents !== null && salePriceCents >= priceCents) {
+    if (salePriceInrCents !== null && salePriceInrCents >= priceInrCents) {
       toast.error("Sale price must be lower than the regular price.")
       return
     }
     if (!/^https?:\/\//i.test(form.image.trim()) && !form.image.trim().startsWith("/")) {
       toast.error("Image URL must start with http(s):// or /.")
       return
+    }
+
+    const namedColors = colors.filter((color) => color.name.trim().length > 0)
+    if (namedColors.length !== colors.length) {
+      toast.error("Give every new colour a name, or remove the empty row.")
+      return
+    }
+    for (const color of namedColors) {
+      if (!/^#[0-9a-f]{6}$/i.test(color.value.trim())) {
+        toast.error(`Choose a swatch colour for ${color.name.trim()}.`)
+        return
+      }
+      if (!/^\d+$/.test(color.stock.trim())) {
+        toast.error(`Enter a whole-number stock for ${color.name.trim()}.`)
+        return
+      }
     }
 
     setBusy(true)
@@ -143,17 +187,24 @@ export function ProductFormDialog({
             sku: form.sku.trim().toUpperCase(),
             categoryId: form.categoryId,
             brand: form.brand.trim(),
-            priceCents,
-            salePriceCents,
+            priceCents: inrCentsToUsdCents(priceInrCents),
+            salePriceCents: salePriceInrCents === null ? null : inrCentsToUsdCents(salePriceInrCents),
             stock: Number.parseInt(form.stock, 10),
             status: form.status,
             description: form.description.trim(),
             image: form.image.trim(),
+            colorVariants: namedColors.map((color) => ({
+              name: color.name.trim(),
+              value: color.value.trim(),
+              stock: Number.parseInt(color.stock, 10),
+            })),
           },
         },
       )
       toast.success(editing ? "Product updated" : "Product created", {
-        description: `${result.product.sku} ${editing ? "was saved" : "was added to the catalogue"}.`,
+        description: `${result.product.sku} ${editing ? "was saved" : "was added to the catalogue"}${
+          namedColors.length > 0 ? ` with ${namedColors.length} new colour${namedColors.length === 1 ? "" : "s"}` : ""
+        }.`,
       })
       onOpenChange(false)
       router.refresh()
@@ -173,8 +224,8 @@ export function ProductFormDialog({
           </DialogTitle>
           <DialogDescription>
             {editing
-              ? "Update catalogue details. Prices are entered in dollars and stored as integer cents; the product URL stays the same."
-              : "Staff and admin accounts can create products. Prices are entered in dollars and stored as integer cents."}
+              ? "Update catalogue details. Prices are entered in Indian Rupees (INR); the product URL stays the same."
+              : "Staff and admin accounts can create products. Prices are entered in Indian Rupees (INR)."}
           </DialogDescription>
         </DialogHeader>
 
@@ -224,7 +275,7 @@ export function ProductFormDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="new-product-price">Price (USD)</Label>
+            <Label htmlFor="new-product-price">Price (INR)</Label>
             <Input
               id="new-product-price"
               required
@@ -232,20 +283,20 @@ export function ProductFormDialog({
               pattern="^\d+(\.\d{1,2})?$"
               value={form.price}
               onChange={(event) => setField("price", event.target.value)}
-              placeholder="49.00"
+              placeholder="4199.00"
               className="font-mono tabular-nums"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="new-product-sale">Sale price (optional)</Label>
+            <Label htmlFor="new-product-sale">Sale price (INR, optional)</Label>
             <Input
               id="new-product-sale"
               inputMode="decimal"
               pattern="^\d+(\.\d{1,2})?$"
               value={form.salePrice}
               onChange={(event) => setField("salePrice", event.target.value)}
-              placeholder="39.00"
+              placeholder="3499.00"
               className="font-mono tabular-nums"
             />
           </div>
@@ -313,6 +364,91 @@ export function ProductFormDialog({
             />
           </div>
 
+          <div className="space-y-3 rounded-lg border border-border p-3 sm:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-sm font-medium">Colour variants</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Add as many colours as you need in one save. Shoppers see the colour name; the swatch is used for the visual dot.
+                </p>
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={addColor} disabled={busy}>
+                <Plus className="size-3.5" aria-hidden="true" />
+                Add colour
+              </Button>
+            </div>
+
+            {existingColors.length > 0 && (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <span className="text-[11px] font-medium text-muted-foreground">Already on this product:</span>
+                {existingColors.map((color) => (
+                  <span
+                    key={color.id}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-border bg-muted/40 px-2 py-0.5 text-[11px]"
+                  >
+                    <span className="size-2.5 rounded-full ring-1 ring-foreground/20" style={{ backgroundColor: color.value }} aria-hidden="true" />
+                    {color.name}
+                  </span>
+                ))}
+              </div>
+            )}
+
+            {colors.length === 0 ? (
+              <p className="text-xs text-muted-foreground">
+                No new colours queued. Existing colour stock can be edited in the products table after saving.
+              </p>
+            ) : (
+              <div className="space-y-2">
+                {colors.map((color, index) => (
+                  <div key={index} className="grid gap-2 sm:grid-cols-[1fr_auto_7rem_auto] sm:items-end">
+                    <div className="space-y-1">
+                      <Label htmlFor={`new-colour-name-${index}`} className="text-[11px]">Colour name</Label>
+                      <Input
+                        id={`new-colour-name-${index}`}
+                        value={color.name}
+                        maxLength={60}
+                        onChange={(event) => updateColor(index, "name", event.target.value)}
+                        placeholder="e.g. Indigo"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor={`new-colour-value-${index}`} className="text-[11px]">Swatch</Label>
+                      <input
+                        id={`new-colour-value-${index}`}
+                        type="color"
+                        value={color.value}
+                        onChange={(event) => updateColor(index, "value", event.target.value)}
+                        className="h-9 w-14 cursor-pointer rounded-lg border border-border bg-background p-1"
+                        aria-label={`Swatch colour for ${color.name || `colour ${index + 1}`}`}
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor={`new-colour-stock-${index}`} className="text-[11px]">Stock</Label>
+                      <Input
+                        id={`new-colour-stock-${index}`}
+                        inputMode="numeric"
+                        pattern="[0-9]*"
+                        value={color.stock}
+                        onChange={(event) => updateColor(index, "stock", event.target.value)}
+                        className="font-mono tabular-nums"
+                      />
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={`Remove ${color.name || `colour ${index + 1}`}`}
+                      onClick={() => removeColor(index)}
+                      disabled={busy}
+                    >
+                      <Trash2 className="size-4 text-destructive" aria-hidden="true" />
+                    </Button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
           <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4 sm:col-span-2">
             <Button type="submit" disabled={busy || categories.length === 0}>
               {busy && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
@@ -323,8 +459,8 @@ export function ProductFormDialog({
             </Button>
             <p className="text-xs text-muted-foreground">
               {editing
-                ? "Variant stock is managed in the table; this form edits the catalogue details."
-                : "New products start with no variants; stock can be edited in the table afterwards."}
+                ? "New colours are appended to the product; existing colour and size stock is managed in the table."
+                : "New products can start with any number of colour variants; sizes and stock can be edited in the table afterwards."}
             </p>
           </div>
         </form>

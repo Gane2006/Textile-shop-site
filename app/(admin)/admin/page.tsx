@@ -17,7 +17,7 @@ import {
 } from "lucide-react"
 
 import { db } from "@/lib/db"
-import { formatMoney, roundHalfUp } from "@/lib/money"
+import { formatInr, roundHalfUp } from "@/lib/money"
 import { AdminPage } from "@/components/admin/admin-page"
 import { BarChart } from "@/components/admin/bar-chart"
 import { EmptyState } from "@/components/admin/empty-state"
@@ -229,7 +229,7 @@ export default async function AdminOverviewPage() {
     return {
       label: date.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" }),
       value: revenueSeries[index] ?? 0,
-      title: `${dayKey(date)} · ${formatMoney(revenueSeries[index] ?? 0, "USD")}`,
+      title: `${dayKey(date)} · ${formatInr(revenueSeries[index] ?? 0)}`,
     }
   })
 
@@ -256,7 +256,7 @@ export default async function AdminOverviewPage() {
       at: order.createdAt,
       icon: ClipboardList,
       title: `Order ${order.orderNumber}`,
-      detail: `${order.email} · ${formatMoney(order.totalCents, order.currency)}`,
+      detail: `${order.email} · ${formatInr(order.totalCents)}`,
       href: `/admin/orders/${order.id}`,
     })),
     ...recentRmas.map((rma) => ({
@@ -321,7 +321,7 @@ export default async function AdminOverviewPage() {
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard
           label="Paid revenue"
-          value={formatMoney(revenueCents, "USD")}
+          value={formatInr(revenueCents)}
           detail="Paid orders in the current window"
           deltaPercent={percentDelta(revenueCents, previousRevenueCents)}
           sparkline={revenueSeries}
@@ -339,7 +339,7 @@ export default async function AdminOverviewPage() {
         />
         <StatCard
           label="Average order value"
-          value={formatMoney(aovCents, "USD")}
+          value={formatInr(aovCents)}
           detail="Paid revenue ÷ paid orders"
           deltaPercent={percentDelta(aovCents, previousAovCents)}
           sparkline={aovSeries}
@@ -366,7 +366,7 @@ export default async function AdminOverviewPage() {
               <p className="text-xs text-muted-foreground">Paid order totals, UTC days, last 30 days</p>
             </div>
             <span data-admin-number className="font-heading text-sm font-semibold">
-              {formatMoney(revenueCents, "USD")}
+              {formatInr(revenueCents)}
             </span>
           </CardHeader>
           <CardContent>

@@ -25,7 +25,7 @@ interface PdpActionsProps {
   onRequireSelection?: () => void
 }
 
-export function PdpActions({ product, selectedSizeLabel, sizeSelectorId, selectedVariants, onRequireSelection }: PdpActionsProps) {
+export function PdpActions({ product, selectedSizeLabel, selectedVariants, onRequireSelection }: PdpActionsProps) {
   const { addItem } = useCart()
   const { isInWishlist, toggle: toggleWishlist } = useWishlist()
   const wishActive = isInWishlist(product.id)

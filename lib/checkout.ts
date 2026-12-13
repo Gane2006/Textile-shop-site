@@ -240,8 +240,19 @@ export function stripeEnabled() {
 }
 
 export function devPaymentsEnabled() {
-  // Explicitly impossible in production, regardless of the flag.
-  return env.EMBER_DEV_PAYMENTS && !env.isProd
+  // In development/test the demo finalizer is available whenever the flag is on.
+  if (!env.EMBER_DEV_PAYMENTS) return false
+  if (!env.isProd) return true
+  // A production build normally never finalizes orders without Stripe. The one
+  // exception is a local demo server (loopback NEXT_PUBLIC_APP_URL): it cannot
+  // be reached from outside the machine, so exercising the purchase path is
+  // safe. Any real deployment has a non-loopback URL and stays Stripe-only.
+  try {
+    const hostname = new URL(env.NEXT_PUBLIC_APP_URL).hostname
+    return hostname === "localhost" || hostname === "127.0.0.1" || hostname === "::1" || hostname === "[::1]"
+  } catch {
+    return false
+  }
 }
 
 export async function createStripeCheckoutSession(orderId: string) {

@@ -2,10 +2,9 @@
 
 import Image from "next/image"
 import Link from "next/link"
-import { ShoppingBag, X, Minus, Plus, Trash2 } from "lucide-react"
+import { ShoppingBag, Minus, Plus, Trash2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet"
-import { Separator } from "@/components/ui/separator"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { useCart } from "@/context/cart-context"
 import { useCurrency } from "@/components/currency-provider"

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 
 import { AuthError, requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
+import { colorVariantRows, uniqueColorVariants } from "@/lib/admin-products"
 import { logger } from "@/lib/logger"
 import { clientIp, mutationGuard } from "@/lib/request-guards"
 import { rateLimit } from "@/lib/rate-limit"
@@ -82,6 +83,7 @@ export async function POST(req: Request) {
   }
 
   const slug = await uniqueSlug(input.name)
+  const newColors = uniqueColorVariants(input.colorVariants)
   const product = await db.product.create({
     data: {
       name: input.name,
@@ -104,6 +106,7 @@ export async function POST(req: Request) {
       specs: {},
       image: input.image,
       images: [input.image],
+      variants: newColors.length > 0 ? { create: colorVariantRows(input.sku, newColors) } : undefined,
     },
     select: { id: true, name: true, slug: true, sku: true, status: true },
   })
@@ -113,6 +116,7 @@ export async function POST(req: Request) {
     sku: product.sku,
     category: category.name,
     stock: input.stock,
+    colorVariants: newColors.length,
     by: staff.id,
   })
 

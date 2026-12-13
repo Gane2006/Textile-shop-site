@@ -1,34 +1,54 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { HeroBanner } from "@/components/storefront/hero-banner"
-import { CategoryGrid } from "@/components/storefront/category-grid"
-import { DealsCountdown } from "@/components/storefront/deals-countdown"
-import { BrandStrip } from "@/components/storefront/brand-strip"
-import { UGCGrid } from "@/components/storefront/ugc-grid"
-import { ProductCard } from "@/components/storefront/product-card"
-import { RecentlyViewed } from "@/components/storefront/recently-viewed"
 import Image from "next/image"
-import { listActiveProducts, listCategories } from "@/lib/repositories/catalog"
 import { ArrowRight } from "lucide-react"
 
-function SectionHeader({ title, action }: { title: string; action?: { label: string; href: string } }) {
+import { Button } from "@/components/ui/button"
+import { HeroBanner } from "@/components/storefront/hero-banner"
+import { FitPromiseStrip } from "@/components/storefront/fit-promise-strip"
+import { CategorySpotlight } from "@/components/storefront/category-spotlight"
+import { ProductRail } from "@/components/storefront/product-rail"
+import { Reveal } from "@/components/storefront/reveal"
+import { RecentlyViewed } from "@/components/storefront/recently-viewed"
+import { listActiveProducts, listCategories } from "@/lib/repositories/catalog"
+
+function SectionHeader({
+  title,
+  action,
+  note,
+}: {
+  title: string
+  action?: { label: string; href: string }
+  note?: string
+}) {
   return (
-    <div className="mb-6 flex items-end justify-between">
-      <h2 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">{title}</h2>
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-t-2 border-primary pt-4">
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h2 className="font-heading text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          {title}
+        </h2>
+        {note && (
+          <span className="font-mono text-[11px] tabular-nums text-muted-foreground">{note}</span>
+        )}
+      </div>
       {action && (
         <Link
           href={action.href}
-          className="flex items-center gap-1 text-xs font-medium uppercase tracking-widest text-muted-foreground transition-colors hover:text-foreground"
+          className="group inline-flex items-center gap-1.5 font-nav text-sm font-medium text-foreground underline decoration-rule decoration-2 underline-offset-4 transition-colors hover:decoration-foreground min-h-6 pointer-coarse:min-h-11"
         >
           {action.label}
-          <ArrowRight className="size-3" />
+          <ArrowRight
+            className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+            aria-hidden="true"
+          />
         </Link>
       )}
     </div>
   )
 }
 
-export const revalidate = 300 // ISR — catalog reads cached for 5 minutes
+// Read the live catalogue on every request so products added, edited or
+// unpublished from Telegram/admin appear immediately instead of waiting for ISR.
+export const dynamic = "force-dynamic"
 
 export default async function HomePage() {
   const [activeProducts, categories] = await Promise.all([
@@ -36,74 +56,85 @@ export default async function HomePage() {
     listCategories(),
   ])
   const dealProducts = activeProducts.filter((p) => p.salePrice).slice(0, 4)
-  const trendingProducts = activeProducts
-    .filter((p) => !p.salePrice)
+  const bestSellers = [...activeProducts]
     .sort((a, b) => b.reviewCount - a.reviewCount)
-    .slice(0, 6)
+    .slice(0, 8)
+  const saleProduct = dealProducts[0] ?? activeProducts[0]
 
   return (
     <div className="flex flex-col">
-      {/* Hero */}
       <HeroBanner />
+      <FitPromiseStrip />
 
       {/* Categories */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <SectionHeader title="Shop by Category" action={{ label: "View All", href: "/products" }} />
-        <CategoryGrid categories={categories} />
-      </section>
+      <Reveal>
+        <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-12 lg:px-8">
+          <SectionHeader
+            title="Shop by category"
+            action={{ label: "View all", href: "/products" }}
+            note={categories.length ? `${categories.length} departments` : undefined}
+          />
+          <CategorySpotlight categories={categories} />
+        </section>
+      </Reveal>
 
-      {/* Deals with Countdown */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-        <SectionHeader title="Today's Deals" action={{ label: "View All", href: "/products" }} />
-        <DealsCountdown products={dealProducts} />
-      </section>
-
-      {/* Full-width editorial banner */}
-      <section className="relative h-[320px] overflow-hidden sm:h-[400px]">
-        <Image
-          src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1600&h=600&fit=crop&auto=format&q=80"
-          alt="Fashion editorial"
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative flex h-full items-center justify-center text-center">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/60">Limited Time</p>
-            <h2 className="mt-3 font-heading text-3xl font-bold text-white tracking-tight sm:text-4xl md:text-5xl">
-              Up to 40% Off
+      {/* Sale panel */}
+      <Reveal>
+        <section className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8">
+        <div className="grid overflow-hidden border border-rule bg-card md:grid-cols-2">
+          <div className="flex flex-col justify-center gap-4 bg-pattern p-8 text-pattern-foreground sm:p-12">
+            <h2 className="max-w-md font-heading text-3xl font-semibold leading-[1.05] tracking-tight sm:text-4xl">
+              Up to 40% off selected styles
             </h2>
-            <p className="mt-2 text-sm text-white/60">Selected styles. While stocks last.</p>
-            <Button size="lg" className="mt-6 rounded-none bg-white text-black px-8 hover:bg-neutral-200" render={<Link href="/products" />}>
-              Shop the Sale
+            <p className="max-w-sm text-sm leading-relaxed text-pattern-foreground/70">
+              Mid-season markdowns on everyday pieces. While stocks last.
+            </p>
+            <Button
+              size="lg"
+              className="group w-fit gap-2 rounded-none bg-chalk text-ink hover:bg-paper"
+              render={<Link href="/products?sale=true" />}
+            >
+              Shop the sale
+              <ArrowRight
+                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
+                aria-hidden="true"
+              />
             </Button>
           </div>
+
+          {saleProduct?.image ? (
+            <div className="relative min-h-[260px] bg-chalk md:min-h-full">
+              <Image
+                src={saleProduct.image}
+                alt={saleProduct.name ? `${saleProduct.name} on sale` : "Selected style on sale"}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-contain p-6 sm:p-10"
+              />
+            </div>
+          ) : (
+            <div className="relative hidden bg-chalk md:block" aria-hidden="true">
+              <div className="absolute inset-6 border border-dashed border-rule" />
+            </div>
+          )}
         </div>
-      </section>
+        </section>
+      </Reveal>
 
-      {/* Brand Strip */}
-      <section className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-        <BrandStrip />
-      </section>
+      {/* Best sellers */}
+      {bestSellers.length > 0 && (
+        <Reveal>
+          <section className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12 lg:px-8">
+            <SectionHeader
+              title="Best sellers"
+              action={{ label: "View all", href: "/products?sort=popular" }}
+              note={`${bestSellers.length} most-loved`}
+            />
+            <ProductRail products={bestSellers} ariaLabel="Best sellers" autoScroll />
+          </section>
+        </Reveal>
+      )}
 
-      {/* Trending */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-        <SectionHeader title="Trending Now" action={{ label: "View All", href: "/products" }} />
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-          {trendingProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* UGC / Style Gallery */}
-      <section className="mx-auto w-full max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14 lg:px-8">
-        <SectionHeader title="#LakshimiStyle" />
-        <UGCGrid products={activeProducts} />
-      </section>
-
-      {/* Recently Viewed */}
       <RecentlyViewed />
     </div>
   )

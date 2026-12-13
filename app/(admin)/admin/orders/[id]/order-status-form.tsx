@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -17,7 +17,14 @@ export function OrderStatusForm({ orderId, currentStatus, currentTracking }: { o
   const [tracking, setTracking] = useState(currentTracking)
   const [saving, setSaving] = useState(false)
 
-  useEffect(() => { setStatus(currentStatus); setTracking(currentTracking) }, [currentStatus, currentTracking])
+  // Adjust state during render when the server sends fresh props (React-sanctioned pattern).
+  const [prevProps, setPrevProps] = useState(`${currentStatus}|${currentTracking}`)
+  const propsKey = `${currentStatus}|${currentTracking}`
+  if (propsKey !== prevProps) {
+    setPrevProps(propsKey)
+    setStatus(currentStatus)
+    setTracking(currentTracking)
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()

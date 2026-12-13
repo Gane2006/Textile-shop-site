@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { Star, StarHalf, ShoppingCart } from "lucide-react"
+import { ShoppingCart } from "lucide-react"
 import { useCart } from "@/context/cart-context"
 import { toast } from "sonner"
 import { formatReviewCount } from "@/components/storefront/product-card"
@@ -31,13 +31,11 @@ export function QuickViewDialog({ product, open, onOpenChange }: QuickViewDialog
 
   const colorVariants = product.variants.filter((v) => v.type === "color")
   const sizeVariants = product.variants.filter((v) => v.type === "size")
-  const fullStars = Math.floor(product.rating)
-  const hasHalf = product.rating - fullStars >= 0.25 && product.rating - fullStars < 0.75
 
   function handleAddToCart() {
     const hasSizes = product.variants.some((v) => v.type === "size")
     if (hasSizes) {
-      window.location.href = `/products/${product.slug}`
+      window.location.assign(`/products/${product.slug}`)
       return
     }
     addItem({ productId: product.id })
@@ -64,12 +62,12 @@ export function QuickViewDialog({ product, open, onOpenChange }: QuickViewDialog
             </div>
           </div>
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-bold text-foreground">
-              {product.brand}
-            </p>
             <h2 className="font-heading text-lg font-bold text-foreground">
               {product.name}
             </h2>
+            <p className="text-sm text-muted-foreground">
+              {product.brand}
+            </p>
 
             <div className="flex items-center gap-2">
               <span className="rounded-sm bg-muted px-2 py-0.5 text-xs font-medium text-foreground">

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { z } from "zod"
-import { getSessionCustomer, AuthError } from "@/lib/auth"
+import { getSessionCustomer } from "@/lib/auth"
 import { mutationGuard, clientIp } from "@/lib/request-guards"
 import { rateLimit } from "@/lib/rate-limit"
 import { db } from "@/lib/db"

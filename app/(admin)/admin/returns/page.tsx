@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client"
 import { AlertTriangle, ArrowUpRight, Clock3, Package, Search, Undo2 } from "lucide-react"
 
 import { db } from "@/lib/db"
-import { formatMoney } from "@/lib/money"
+import { formatInr } from "@/lib/money"
 import { AdminPage } from "@/components/admin/admin-page"
 import { EmptyState } from "@/components/admin/empty-state"
 import { StatusPill } from "@/components/admin/status-pill"
@@ -157,7 +157,6 @@ export default async function AdminReturnsPage({
           {rmas.map((rma) => {
             const lines = linesOf(rma.items)
             const overdue = rma.status === "requested" && rma.createdAt < slaCutoff
-            const currency = rma.order?.currency ?? "USD"
             return (
               <article key={rma.id} className="rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
@@ -190,8 +189,8 @@ export default async function AdminReturnsPage({
                   </div>
                   <div className="text-right">
                     <p className="text-[10px] font-semibold tracking-[0.14em] text-muted-foreground uppercase">Refund</p>
-                    <p data-admin-number className="font-heading text-lg font-semibold">{formatMoney(rma.refundCents, currency)}</p>
-                    <p data-admin-mono className="text-[10px] text-muted-foreground">{rma.refundCents} cents · {rma.refundMethod}</p>
+                    <p data-admin-number className="font-heading text-lg font-semibold">{formatInr(rma.refundCents)}</p>
+                    <p data-admin-mono className="text-[10px] text-muted-foreground">{rma.refundMethod}</p>
                   </div>
                 </div>
 
@@ -254,7 +253,6 @@ export default async function AdminReturnsPage({
                   status={rma.status}
                   lines={lines.map((line) => ({ name: line.name, quantity: line.quantity, reason: line.reason }))}
                   refundCents={rma.refundCents}
-                  currency={currency}
                 />
               </article>
             )

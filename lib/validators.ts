@@ -162,6 +162,18 @@ export const adminStockUpdateSchema = z.object({
   stock: z.number().int().min(0).max(1_000_000),
 })
 
+export const adminColorVariantSchema = z.object({
+  name: z.string().trim().min(1, "Give each colour a name.").max(60),
+  value: z
+    .string()
+    .trim()
+    .min(1, "Choose a swatch colour.")
+    .max(60)
+    .regex(/^#[0-9a-fA-F]{6}$/, "Swatch must be a 6-digit hex colour."),
+  stock: z.number().int().min(0).max(1_000_000).default(0),
+})
+export type AdminColorVariantInput = z.infer<typeof adminColorVariantSchema>
+
 export const adminProductCreateSchema = z.object({
   name: z.string().trim().min(2, "Name must be at least 2 characters.").max(120),
   sku: z
@@ -183,6 +195,7 @@ export const adminProductCreateSchema = z.object({
     .min(1, "Add an image URL.")
     .max(500)
     .refine((value) => /^https?:\/\//i.test(value) || value.startsWith("/"), "Use an http(s) URL or a site-root path."),
+  colorVariants: z.array(adminColorVariantSchema).max(20).default([]),
 })
 
 /** Editing sends the same complete payload as creating; the route owns uniqueness checks. */

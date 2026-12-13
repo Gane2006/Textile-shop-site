@@ -79,13 +79,22 @@ export function toCatalogProduct(row: ProductRow): CatalogProduct {
 
 const include = { variants: true, category: true } as const
 
-/** All active products — `cache`d per request; the 40-row catalog comfortably fits memory filtering. */
-export const listActiveProducts = cache(async (): Promise<CatalogProduct[]> => {
+/**
+ * All active products, newest first.
+ *
+ * Intentionally NOT wrapped in React `cache()`: the home page's deals rail must
+ * always reflect products added/edited via Telegram or the admin dashboard.
+ * The catalogue is small enough that a fresh query per render is cheap.
+ */
+export async function listActiveProducts(): Promise<CatalogProduct[]> {
   const rows = await db.product.findMany({ where: { status: "active" }, include, orderBy: { createdAt: "desc" } })
+  // Sort in JS as well as SQL. Some bundled/runtime combinations drop the
+  // driver-level ORDER BY, and the homepage deals rail depends on newest-first.
+  rows.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
   return rows.map(toCatalogProduct)
-})
+}
 
-export const listCategories = cache(async (): Promise<Category[]> => {
+export async function listCategories(): Promise<Category[]> {
   const rows = await db.category.findMany({ orderBy: { sortOrder: "asc" } })
   return rows.map((c) => ({
     id: c.id,
@@ -97,17 +106,17 @@ export const listCategories = cache(async (): Promise<Category[]> => {
       ? (c.subcategories as Array<{ name: string; slug: string }>)
       : [],
   }))
-})
+}
 
-export const getProductBySlug = cache(async (slug: string): Promise<CatalogProduct | null> => {
+export async function getProductBySlug(slug: string): Promise<CatalogProduct | null> {
   const row = await db.product.findUnique({ where: { slug }, include })
   return row && row.status === "active" ? toCatalogProduct(row) : null
-})
+}
 
-export const getProductById = cache(async (id: string): Promise<CatalogProduct | null> => {
+export async function getProductById(id: string): Promise<CatalogProduct | null> {
   const row = await db.product.findUnique({ where: { id }, include })
   return row ? toCatalogProduct(row) : null
-})
+}
 
 /** FTS5 search preserving bm25 rank. */
 export async function searchCatalog(query: string, limit = 24): Promise<CatalogProduct[]> {
@@ -118,12 +127,12 @@ export async function searchCatalog(query: string, limit = 24): Promise<CatalogP
   return rows.map(toCatalogProduct).sort((a, b) => order.get(a.id)! - order.get(b.id)!)
 }
 
-export const getProductsByIds = cache(async (ids: string[]): Promise<CatalogProduct[]> => {
+export async function getProductsByIds(ids: string[]): Promise<CatalogProduct[]> {
   if (ids.length === 0) return []
   const rows = await db.product.findMany({ where: { id: { in: ids }, status: "active" }, include })
   const order = new Map(ids.map((id, i) => [id, i]))
   return rows.map(toCatalogProduct).sort((a, b) => (order.get(a.id) ?? 0) - (order.get(b.id) ?? 0))
-})
+}
 
 /** Same-category companions for cart/PDP rails. Falls back to trending when the cart is empty. */
 export async function getRecommendations(productIds: string[], limit = 8): Promise<CatalogProduct[]> {

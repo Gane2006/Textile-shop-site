@@ -4,7 +4,8 @@ import { notFound } from "next/navigation"
 import { listActiveProducts, listCategories } from "@/lib/repositories/catalog"
 import { CatalogBrowser } from "@/components/storefront/catalog-browser"
 
-export const revalidate = 300 // ISR
+// Always render from the live catalogue so stock/status changes show immediately.
+export const dynamic = "force-dynamic"
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>
@@ -14,11 +15,6 @@ interface CategoryPageProps {
 async function getCategory(slug: string) {
   const categories = await listCategories()
   return categories.find((c) => c.slug === slug) ?? null
-}
-
-export async function generateStaticParams() {
-  const categories = await listCategories().catch(() => [])
-  return categories.map((c) => ({ slug: c.slug }))
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {

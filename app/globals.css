@@ -7,9 +7,23 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-bricolage), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-paper: var(--paper);
+  --color-chalk: var(--chalk);
+  --color-ink: var(--ink);
+  --color-pattern: var(--pattern);
+  --color-pattern-foreground: var(--pattern-foreground);
+  --color-madder: var(--madder);
+  --color-rule: var(--rule);
+  --color-marigold: var(--marigold);
+  --font-sans: var(--app-font-sans);
+  --font-heading: var(--app-font-heading);
+  --font-nav: var(--app-font-nav);
+  --font-mono: var(--app-font-mono);
+  --color-burgundy: var(--burgundy);
+  --color-teal: var(--teal);
+  --color-gold: var(--gold);
+  --color-ivory: var(--ivory);
+  --color-charcoal: var(--charcoal);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -53,6 +67,18 @@
 }
 
 :root {
+  /* Admin keeps its original Bricolage/Figtree type; the storefront opts in below. */
+  --app-font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --app-font-heading: var(--font-bricolage), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --app-font-nav: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --app-font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
+  /* Direct aliases for legacy rules that read --font-heading / --font-mono. */
+  --font-sans: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-bricolage), var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-nav: var(--font-figtree), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+
   --background: oklch(0.982 0.008 80);
   --foreground: oklch(0.2 0.02 50);
   --card: oklch(1 0 0);
@@ -129,22 +155,142 @@
   --sidebar-ring: oklch(0.62 0.2 30);
 }
 
+/* ------------------------------------------------------------------ */
+/* Storefront identity — Sri Lakshmi Textiles                          */
+/* Scoped so the admin palette and radius stay untouched.              */
+/* ------------------------------------------------------------------ */
+[data-storefront],
+body:has([data-storefront]) {
+  --app-font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --app-font-heading: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --app-font-nav: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --app-font-mono: var(--font-outfit), ui-monospace, monospace;
+
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-nav: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-outfit), ui-monospace, monospace;
+
+  /* Brand palette from la.txt */
+  --ivory: #f8f5ef;
+  --burgundy: #641c32;
+  --teal: #254b49;
+  --gold: #b99a60;
+  --charcoal: #242424;
+
+  --paper: var(--ivory);
+  --chalk: #ffffff;
+  --ink: var(--charcoal);
+  --pattern: var(--burgundy);
+  --pattern-foreground: var(--ivory);
+  --madder: var(--burgundy);
+  --rule: #ded5c6;
+  --marigold: var(--gold);
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--chalk);
+  --card-foreground: var(--ink);
+  --popover: var(--chalk);
+  --popover-foreground: var(--ink);
+  --primary: var(--burgundy);
+  --primary-foreground: #ffffff;
+  --secondary: var(--teal);
+  --secondary-foreground: var(--ivory);
+  --muted: #f0ebe1;
+  --muted-foreground: #6b655c;
+  --accent: #e9dfce;
+  --accent-foreground: var(--charcoal);
+  --destructive: #a32638;
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--burgundy);
+  --success: var(--teal);
+  --success-foreground: var(--ivory);
+  --warning: var(--gold);
+  --warning-foreground: var(--charcoal);
+  --chart-1: #641c32;
+  --chart-2: #b99a60;
+  --chart-3: #254b49;
+  --chart-4: #a32638;
+  --chart-5: #6b655c;
+  --radius: 0.125rem;
+
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.dark [data-storefront],
+.dark body:has([data-storefront]) {
+  --ivory: #f8f5ef;
+  --burgundy: #d98fa4;
+  --teal: #8fbdb6;
+  --gold: #d8b87c;
+  --charcoal: #12100d;
+
+  --paper: #12100d;
+  --chalk: #1c1814;
+  --ink: #f8f5ef;
+  --pattern: #2a1018;
+  --pattern-foreground: #f8f5ef;
+  --madder: #e6a3b2;
+  --rule: rgb(248 245 239 / 0.14);
+  --marigold: #d8b87c;
+
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--chalk);
+  --card-foreground: var(--ink);
+  --popover: var(--chalk);
+  --popover-foreground: var(--ink);
+  --primary: var(--burgundy);
+  --primary-foreground: #2a1018;
+  --secondary: var(--teal);
+  --secondary-foreground: #12100d;
+  --muted: #26211c;
+  --muted-foreground: #c4baae;
+  --accent: #3b2f24;
+  --accent-foreground: #f8f5ef;
+  --destructive: #f08a93;
+  --border: var(--rule);
+  --input: rgb(248 245 239 / 0.18);
+  --ring: var(--burgundy);
+  --success: var(--teal);
+  --success-foreground: #12100d;
+  --warning: var(--gold);
+  --warning-foreground: #2a2012;
+  --chart-1: #d98fa4;
+  --chart-2: #d8b87c;
+  --chart-3: #8fbdb6;
+  --chart-4: #f08a93;
+  --chart-5: #c4baae;
+}
+
+[data-storefront] ::selection {
+  background: rgb(100 28 50 / 0.22);
+}
+
+.dark [data-storefront] ::selection {
+  background: rgb(217 143 164 / 0.28);
+}
+
+/* Flat ink-on-paper surfaces: no soft drop shadows in the storefront. */
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
   body {
     @apply bg-background text-foreground font-sans;
-    line-height: 1.6;
-    letter-spacing: -0.011em;
+    line-height: 1.65;
+    letter-spacing: 0;
   }
   html {
     @apply scroll-smooth;
   }
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
-    letter-spacing: -0.025em;
-    line-height: 1.2;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
   }
   code, pre, kbd {
     @apply font-mono;
@@ -224,6 +370,11 @@
   }
 }
 
+@keyframes hero-zoom {
+  from { transform: scale(1); }
+  to { transform: scale(1.04); }
+}
+
 @keyframes float {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
@@ -245,6 +396,10 @@
 
 .animate-scale-in {
   animation: scale-in 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-hero-zoom {
+  animation: hero-zoom 8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .animate-float {
@@ -271,6 +426,65 @@
   transition: scale 0.15s ease;
 }
 
+/* ------------------------------------------------------------------ */
+/* OTT rails — the leading card is prominent, the next card stays       */
+/* visible. Attribute selectors outrank the utility basis classes.      */
+/* ------------------------------------------------------------------ */
+[data-rail] > [data-rail-item][data-featured="true"] {
+  flex-basis: 82%;
+}
+
+@media (min-width: 640px) {
+  [data-rail] > [data-rail-item][data-featured="true"] {
+    flex-basis: 50%;
+  }
+}
+
+@media (min-width: 1024px) {
+  [data-rail] > [data-rail-item][data-featured="true"] {
+    flex-basis: 28%;
+  }
+}
+
+@media (min-width: 1280px) {
+  [data-rail] > [data-rail-item][data-featured="true"] {
+    flex-basis: 26%;
+  }
+}
+
+/* Staggered card entrance for rails that start below the fold. */
+[data-rail][data-rail-armed="true"] > [data-rail-item] {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 500ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 500ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(var(--rail-index, 0) * 60ms);
+}
+
+[data-rail][data-rail-armed="true"][data-rail-revealed="true"] > [data-rail-item] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ------------------------------------------------------------------ */
+/* 3D product cards — pointer tilt is written to these CSS variables   */
+/* by product-card.tsx; transforms never affect layout.                 */
+/* ------------------------------------------------------------------ */
+.product-tilt {
+  transform: perspective(1100px) rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg)) translateY(var(--tilt-lift, 0px));
+  transform-style: preserve-3d;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .group:hover > .product-tilt {
+    --tilt-lift: -4px;
+    will-change: transform;
+  }
+}
+
 /* Reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -280,5 +494,14 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .animate-hero-zoom {
+    animation: none;
+  }
+
+  .product-tilt {
+    transform: none !important;
+    transition: none !important;
   }
 }

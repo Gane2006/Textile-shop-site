@@ -2,8 +2,6 @@
 
 import { useState } from "react"
 import type { Product } from "@/types"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { VariantSelector } from "@/components/storefront/variant-selector"
 import { SizeGuideDialog } from "@/components/storefront/size-guide-dialog"
@@ -14,6 +12,7 @@ import { FitScorePanel } from "@/components/storefront/fit-score-panel"
 import { Truck, RotateCcw, Shield } from "lucide-react"
 import { DeliveryEstimate } from "@/components/storefront/delivery-estimate"
 import { PriceFromUsd } from "@/components/price"
+import { formatInr } from "@/lib/money"
 
 interface PdpClientProps {
   product: Product
@@ -22,11 +21,14 @@ interface PdpClientProps {
 const SIZE_SELECTOR_ID = "pdp-size-selector"
 
 export function PdpClient({ product }: PdpClientProps) {
-  const [selectedColor, setSelectedColor] = useState<string | null>(null)
-  const [selectedSize, setSelectedSize] = useState<string | null>(null)
-
   const colorVariants = product.variants.filter((v) => v.type === "color")
   const sizeVariants = product.variants.filter((v) => v.type === "size")
+
+  // The selectors visually highlight their first option, so seed the parent
+  // state with the same default. Otherwise Add to Cart thinks nothing is
+  // selected and never sends the default variant to the server.
+  const [selectedColor, setSelectedColor] = useState<string | null>(() => colorVariants[0]?.id ?? null)
+  const [selectedSize, setSelectedSize] = useState<string | null>(() => sizeVariants[0]?.id ?? null)
 
   const selectedColorVariant = colorVariants.find((v) => v.id === selectedColor)
   const selectedSizeVariant = sizeVariants.find((v) => v.id === selectedSize)
@@ -128,7 +130,7 @@ export function PdpClient({ product }: PdpClientProps) {
         <div className="flex flex-col gap-1.5 text-muted-foreground">
           <div className="flex items-center gap-2">
             <Truck className="size-4 shrink-0" />
-            <span>Free standard shipping over $100</span>
+            <span>Free standard shipping over {formatInr(10_000)}</span>
           </div>
           <div className="flex items-center gap-2">
             <RotateCcw className="size-4 shrink-0" />

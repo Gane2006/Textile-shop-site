@@ -1,8 +1,15 @@
 // Money handling helpers. All storage/transport is integer minor units.
 // Conversion and formatting only happen at the edges.
 
-export type StoreCurrency = "USD" | "EUR" | "GBP" | "INR" | "JPY"
-export const SUPPORTED_CURRENCIES: StoreCurrency[] = ["USD", "EUR", "GBP", "INR", "JPY"]
+export type StoreCurrency = "INR"
+export const SUPPORTED_CURRENCIES: StoreCurrency[] = ["INR"]
+
+/**
+ * Catalogue prices are stored as USD minor units (a legacy of the data model),
+ * so INR display converts them with a fixed shop rate. Keeping the rate constant
+ * makes server-rendered and client-rendered prices agree exactly.
+ */
+export const USD_TO_INR = 83.4
 
 const ZERO_DECIMAL: ReadonlySet<string> = new Set(["JPY"])
 
@@ -40,5 +47,20 @@ export function formatMoney(amountCents: number, currency: string, locale = "en-
   }).format(amountCents / 10 ** digits)
 }
 
+/** Convert USD minor units to INR minor units (paise) at the shop rate. */
+export const usdCentsToInrCents = (usdCents: number) => convertFromUsdCents(usdCents, USD_TO_INR, "INR")
+
+/** Convert INR minor units (paise) back to USD minor units for storage. */
+export const inrCentsToUsdCents = (inrCents: number) =>
+  Math.round(inrCents / USD_TO_INR)
+
+/**
+ * Display helper for any catalogue/order amount: the shop shows Indian Rupees
+ * everywhere, converting the USD minor units used by the data model.
+ */
+export function formatInr(usdCents: number, locale = "en-IN"): string {
+  return formatMoney(usdCentsToInrCents(usdCents), "INR", locale)
+}
+
 /** Round half away from zero (banker's rounding is not what shoppers expect). */
-export const roundHalfUp = (n: number) => Math.round(n + Number.EPSILON * Math.sign(n))
+export const roundHalfUp = (n: number) => (n < 0 ? -Math.round(Math.abs(n) + Number.EPSILON) : Math.round(n + Number.EPSILON))

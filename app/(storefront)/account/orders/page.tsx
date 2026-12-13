@@ -2,7 +2,7 @@ import Link from "next/link"
 import { getSessionCustomer } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { redirect } from "next/navigation"
-import { formatMoney } from "@/lib/money"
+import { formatInr } from "@/lib/money"
 import { Package } from "lucide-react"
 
 export const dynamic = "force-dynamic"
@@ -58,7 +58,7 @@ export default async function OrdersPage() {
               <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">{new Date(order.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</td>
               <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">{order.items.length}</td>
               <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase ${STATUS_STYLE[order.status] ?? "bg-muted text-muted-foreground"}`}>{order.status}</span></td>
-              <td className="px-4 py-3 text-right font-medium text-foreground">{formatMoney(order.totalCents, order.currency)}</td>
+              <td className="px-4 py-3 text-right font-medium text-foreground">{formatInr(order.totalCents)}</td>
             </tr>
           ))}
         </tbody>

@@ -43,7 +43,7 @@ export function NotifyMeForm({ productId, productName }: NotifyMeFormProps) {
           <div>
             <h3 className="font-semibold text-foreground">Out of Stock</h3>
             <p className="mt-1 text-sm text-muted-foreground">
-              We'll email you when {productName} is back.
+              We&apos;ll email you when {productName} is back.
             </p>
           </div>
           {status === "done" ? (

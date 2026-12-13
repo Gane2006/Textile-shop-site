@@ -2,7 +2,7 @@ import Link from "next/link"
 import { getSessionCustomer } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { redirect } from "next/navigation"
-import { formatMoney } from "@/lib/money"
+import { formatInr } from "@/lib/money"
 import { Package, Heart, Ruler, ArrowRight } from "lucide-react"
 
 export const dynamic = "force-dynamic"
@@ -53,7 +53,7 @@ export default async function AccountOverviewPage() {
             <div>
               <p className="text-sm font-medium text-foreground">{lastOrder.orderNumber} <span className="ml-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium uppercase text-muted-foreground">{lastOrder.status}</span></p>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                {lastOrder.items.length} item{lastOrder.items.length === 1 ? "" : "s"} · {formatMoney(lastOrder.totalCents, lastOrder.currency)} · {new Date(lastOrder.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                {lastOrder.items.length} item{lastOrder.items.length === 1 ? "" : "s"} · {formatInr(lastOrder.totalCents)} · {new Date(lastOrder.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
               </p>
             </div>
             <Link href={`/account/orders/${lastOrder.id}`} className="text-sm font-medium text-foreground hover:underline">Details →</Link>

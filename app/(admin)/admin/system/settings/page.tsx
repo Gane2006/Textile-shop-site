@@ -1,7 +1,7 @@
 import { Info, LockKeyhole, Settings2 } from "lucide-react"
 
 import { env } from "@/lib/env"
-import { formatMoney } from "@/lib/money"
+import { formatInr } from "@/lib/money"
 import { AdminPage } from "@/components/admin/admin-page"
 import { StatusPill } from "@/components/admin/status-pill"
 
@@ -35,17 +35,17 @@ export default function AdminSettingsPage() {
   const commerce = [
     {
       label: "Free shipping threshold",
-      value: `${formatMoney(env.FREE_SHIPPING_THRESHOLD_CENTS, "USD")} (${env.FREE_SHIPPING_THRESHOLD_CENTS} cents)`,
+      value: formatInr(env.FREE_SHIPPING_THRESHOLD_CENTS),
       hint: "FREE_SHIPPING_THRESHOLD_CENTS · applied after discounts on standard shipping",
     },
     {
       label: "Standard shipping",
-      value: `${formatMoney(env.STANDARD_SHIPPING_CENTS, "USD")} (${env.STANDARD_SHIPPING_CENTS} cents)`,
+      value: formatInr(env.STANDARD_SHIPPING_CENTS),
       hint: "STANDARD_SHIPPING_CENTS · waived above the free-shipping threshold",
     },
     {
       label: "Express shipping",
-      value: `${formatMoney(env.EXPRESS_SHIPPING_CENTS, "USD")} (${env.EXPRESS_SHIPPING_CENTS} cents)`,
+      value: formatInr(env.EXPRESS_SHIPPING_CENTS),
       hint: "EXPRESS_SHIPPING_CENTS · never comped by the free-shipping threshold",
       mono: false,
     },

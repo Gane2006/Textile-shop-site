@@ -13,7 +13,7 @@ export function CategoryGrid({ categories }: CategoryGridProps) {
         <Link
           key={category.id}
           href={`/categories/${category.slug}`}
-          className="group relative block aspect-[3/4] overflow-hidden"
+          className="group relative block aspect-[3/4] overflow-hidden rounded-none transition-shadow duration-300 hover:shadow-[0_12px_28px_-14px_rgba(36,36,36,0.45)] motion-reduce:transition-none dark:hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.7)]"
         >
           <Image
             src={category.image}

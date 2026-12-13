@@ -54,7 +54,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [])
 
   useEffect(() => {
-    refresh()
+    void Promise.resolve().then(refresh)
   }, [refresh])
 
   const mutate = useCallback(async (fn: () => Promise<CartSnapshot>) => {

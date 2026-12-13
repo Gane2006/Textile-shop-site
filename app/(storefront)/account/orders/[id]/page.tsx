@@ -3,8 +3,9 @@ import Image from "next/image"
 import { notFound, redirect } from "next/navigation"
 import { getSessionCustomer } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { formatMoney } from "@/lib/money"
-import { CheckCircle2, Circle, Truck, ShieldCheck, PackageCheck, RotateCcw } from "lucide-react"
+import { formatInr } from "@/lib/money"
+import { trackingCarrier } from "@/lib/order-tracking"
+import { ArrowRight, CheckCircle2, Circle, Truck, ShieldCheck, PackageCheck, RotateCcw } from "lucide-react"
 
 export const dynamic = "force-dynamic"
 
@@ -35,6 +36,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
   const cancelled = order.status === "cancelled" || order.status === "refunded"
   const address = order.shippingAddress as unknown as { name: string; street: string; city: string; state: string; zip: string; country: string }
   const canRequestReturn = order.paymentStatus === "paid" && ["processing", "shipped", "delivered"].includes(order.status)
+  const carrier = trackingCarrier(order.trackingNumber)
 
   return (
     <div className="flex flex-col gap-6">
@@ -103,16 +105,16 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                     <p className="text-sm font-medium text-foreground">{item.name}</p>
                     <p className="text-xs text-muted-foreground">{item.variantLabel ? `Size/color: ${item.variantLabel} · ` : ""}Qty {item.quantity}</p>
                   </div>
-                  <span className="text-sm font-medium text-foreground">{formatMoney(item.unitPriceCents * item.quantity, order.currency)}</span>
+                  <span className="text-sm font-medium text-foreground">{formatInr(item.unitPriceCents * item.quantity)}</span>
                 </li>
               ))}
             </ul>
             <div className="border-t border-border p-4 text-sm">
-              <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>{formatMoney(order.subtotalCents, order.currency)}</span></div>
-              {order.discountCents > 0 && <div className="flex justify-between text-chart-3"><span>Discounts</span><span>−{formatMoney(order.discountCents, order.currency)}</span></div>}
-              <div className="flex justify-between text-muted-foreground"><span>Shipping ({order.shippingMethod})</span><span>{order.shippingCents === 0 ? "Free" : formatMoney(order.shippingCents, order.currency)}</span></div>
-              <div className="flex justify-between text-muted-foreground"><span>Tax</span><span>{formatMoney(order.taxCents, order.currency)}</span></div>
-              <div className="mt-2 flex justify-between border-t border-border pt-2 text-base font-bold text-foreground"><span>Total</span><span>{formatMoney(order.totalCents, order.currency)}</span></div>
+              <div className="flex justify-between text-muted-foreground"><span>Subtotal</span><span>{formatInr(order.subtotalCents)}</span></div>
+              {order.discountCents > 0 && <div className="flex justify-between text-chart-3"><span>Discounts</span><span>−{formatInr(order.discountCents)}</span></div>}
+              <div className="flex justify-between text-muted-foreground"><span>Shipping ({order.shippingMethod})</span><span>{order.shippingCents === 0 ? "Free" : formatInr(order.shippingCents)}</span></div>
+              <div className="flex justify-between text-muted-foreground"><span>Tax</span><span>{formatInr(order.taxCents)}</span></div>
+              <div className="mt-2 flex justify-between border-t border-border pt-2 text-base font-bold text-foreground"><span>Total</span><span>{formatInr(order.totalCents)}</span></div>
             </div>
           </div>
         </div>
@@ -130,6 +132,28 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
           </div>
 
           <div className="rounded-xl border border-border bg-card p-5">
+            <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><Truck className="size-4" /> Tracking</h3>
+            {order.trackingNumber ? (
+              <>
+                <p className="mt-2 text-sm font-medium text-foreground">{carrier ? `${carrier} · ` : ""}{order.trackingNumber}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Last updated {new Date(order.updatedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-xs text-muted-foreground">
+                Tracking is added here as soon as your parcel leaves our studio. You&apos;ll also receive it by email.
+              </p>
+            )}
+            <Link
+              href={`/track-order?order=${encodeURIComponent(order.orderNumber)}`}
+              className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+            >
+              Open tracking page <ArrowRight className="size-3" aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="rounded-xl border border-border bg-card p-5">
             <h3 className="flex items-center gap-2 text-sm font-semibold text-foreground"><PackageCheck className="size-4" /> Returns & exchanges</h3>
             {order.returnRequests.length === 0 ? (
               <p className="mt-2 text-xs text-muted-foreground">None. Eligible for 30 days after delivery. Fit Guarantee orders get a free first size exchange.</p>
@@ -141,7 +165,7 @@ export default async function OrderDetailPage({ params }: { params: Promise<{ id
                       <span className="font-semibold text-foreground">{rma.rmaCode}</span>
                       <span className="rounded-full bg-background px-2 py-0.5 font-medium uppercase text-muted-foreground ring-1 ring-border">{rma.status.replace("_", " ")}</span>
                     </div>
-                    <p className="mt-1 capitalize text-muted-foreground">{rma.type} · {rma.reason.replace("-", " ")}{rma.refundCents > 0 ? ` · ${formatMoney(rma.refundCents, order.currency)}` : ""}</p>
+                    <p className="mt-1 capitalize text-muted-foreground">{rma.type} · {rma.reason.replace("-", " ")}{rma.refundCents > 0 ? ` · ${formatInr(rma.refundCents)}` : ""}</p>
                   </li>
                 ))}
               </ul>
