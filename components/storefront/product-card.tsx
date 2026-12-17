@@ -359,11 +359,12 @@ export function ProductCard({
     >
       <div ref={tiltCardRef} data-tilt-card className="product-tilt flex h-full flex-col">
         {/* Image */}
-        <Link href={productHref} className="relative block aspect-[3/4] overflow-hidden border border-rule bg-muted transition-[border-color,box-shadow] duration-300 group-hover:border-foreground/30 group-hover:shadow-[0_24px_46px_-28px_rgba(36,36,36,0.6)] motion-reduce:transition-none dark:group-hover:shadow-[0_24px_46px_-24px_rgba(0,0,0,0.8)]">
+        <Link href={productHref} className="storefront-card relative block aspect-[3/4] overflow-hidden rounded-lg border border-rule bg-muted">
           <Image
             src={product.image}
             alt={product.name}
             fill
+            loading="lazy"
             sizes={imageSizes}
             className={cn(
               "object-cover transition-[opacity,transform] duration-500 ease-out group-hover:scale-[1.045] motion-reduce:group-hover:scale-100",
@@ -382,23 +383,23 @@ export function ProductCard({
 
           {/* Single badge */}
           {hasSale && (
-            <span className="absolute left-2 top-2 z-10 bg-madder px-1.5 py-0.5 text-[10px] font-semibold text-white dark:text-pattern">
+            <span className="absolute left-2 top-2 z-10 rounded bg-madder px-2 py-0.5 text-[10px] font-semibold text-white dark:text-pattern">
               Sale
             </span>
           )}
           {!hasSale && product.stock === 0 && (
-            <span className="absolute left-2 top-2 z-10 bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-chalk">
+            <span className="absolute left-2 top-2 z-10 rounded bg-ink px-2 py-0.5 text-[10px] font-semibold text-chalk">
               Sold out
             </span>
           )}
           {isNew && (
-            <span className="absolute left-2 top-2 z-10 bg-ink px-1.5 py-0.5 text-[10px] font-semibold text-chalk">
+            <span className="absolute left-2 top-2 z-10 rounded bg-ink px-2 py-0.5 text-[10px] font-semibold text-chalk">
               New
             </span>
           )}
 
           {/* Rating chip — bottom-left of image */}
-          <span className="absolute bottom-2 left-2 z-10 flex items-center gap-1.5 border border-rule bg-chalk px-2 py-0.5 text-xs font-medium text-ink pointer-coarse:bottom-[4.25rem]">
+          <span className="absolute bottom-2 left-2 z-10 flex items-center gap-1.5 rounded border border-rule bg-chalk px-2 py-0.5 text-xs font-medium text-ink pointer-coarse:bottom-[4.25rem]">
             {product.rating}
             <Star className="size-2.5 fill-marigold text-marigold" aria-hidden="true" />
             <span className="text-muted-foreground">({formatReviewCount(product.reviewCount)})</span>
@@ -408,7 +409,7 @@ export function ProductCard({
           <button
             data-card-action
             className={cn(
-              "absolute right-2 top-2 z-10 flex size-8 items-center justify-center border border-rule bg-chalk/95 transition-[transform,opacity] duration-200 hover:scale-110 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 pointer-coarse:size-11",
+              "absolute right-2 top-2 z-10 flex size-8 items-center justify-center rounded-md border border-rule bg-chalk/95 transition-[transform,opacity] duration-200 hover:scale-110 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 pointer-coarse:size-11",
               wishActive ? "opacity-100" : "opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus-visible:opacity-100"
             )}
             aria-label={wishActive ? "Remove from wishlist" : "Add to wishlist"}
@@ -420,7 +421,7 @@ export function ProductCard({
           {/* Quick View */}
           <button
             data-card-action
-            className="absolute right-2 top-12 z-10 flex size-8 items-center justify-center border border-rule bg-chalk/95 opacity-0 transition-[transform,opacity] duration-200 hover:scale-110 active:scale-95 group-hover:opacity-100 motion-reduce:transition-none motion-reduce:hover:scale-100 pointer-coarse:top-14 pointer-coarse:size-11 focus-visible:opacity-100"
+            className="absolute right-2 top-12 z-10 flex size-8 items-center justify-center rounded-md border border-rule bg-chalk/95 opacity-0 transition-[transform,opacity] duration-200 hover:scale-110 active:scale-95 group-hover:opacity-100 motion-reduce:transition-none motion-reduce:hover:scale-100 pointer-coarse:top-14 pointer-coarse:size-11 focus-visible:opacity-100"
             aria-label={`Quick view ${product.name}`}
             onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuickViewOpen(true) }}
           >
@@ -432,7 +433,7 @@ export function ProductCard({
             <button
               data-card-action
               className={cn(
-                "absolute right-2 top-[5.5rem] z-10 flex size-8 items-center justify-center border border-rule bg-chalk/95 transition-[transform,opacity] duration-200 hover:scale-110 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 pointer-coarse:top-[6.75rem] pointer-coarse:size-11",
+                "absolute right-2 top-[5.5rem] z-10 flex size-8 items-center justify-center rounded-md border border-rule bg-chalk/95 transition-[transform,opacity] duration-200 hover:scale-110 active:scale-95 motion-reduce:transition-none motion-reduce:hover:scale-100 pointer-coarse:top-[6.75rem] pointer-coarse:size-11",
                 isCompareSelected ? "opacity-100" : "opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
               )}
               aria-label={isCompareSelected ? `Remove ${product.name} from compare` : `Compare ${product.name}`}
@@ -446,7 +447,7 @@ export function ProductCard({
           {product.stock > 0 && (
             <div className="absolute inset-x-0 bottom-0 z-10 translate-y-full p-2 opacity-0 transition-all duration-200 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100 pointer-coarse:translate-y-0 pointer-coarse:opacity-100">
               <button
-                className="flex min-h-11 w-full items-center justify-center gap-2 bg-ink py-2.5 text-xs font-semibold text-chalk transition-opacity hover:opacity-90"
+                className="flex min-h-10 w-full items-center justify-center gap-2 rounded-md bg-ink py-2 text-xs font-semibold text-chalk transition-opacity hover:opacity-90"
                 aria-label={`Add ${product.name} to bag`}
                 onClick={(e) => {
                   e.preventDefault(); e.stopPropagation()

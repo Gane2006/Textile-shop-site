@@ -194,6 +194,13 @@ async function processTelegramUpdate(update: TelegramUpdate): Promise<void> {
   if (!isOwnerChat(chatId)) {
     await reply(chatId, "⛔ You are not authorised to manage this shop.")
     logger.warn("telegram.unauthorized", { chatId, userId: from.id })
+    await svc.logActivity({
+      actorType: "telegram",
+      actorId: String(from.id),
+      action: "telegram.unauthorized",
+      entityType: "telegram",
+      meta: { chatId, username: from.username ?? null, result: "rejected" },
+    })
     return
   }
 
@@ -347,6 +354,13 @@ async function handlePhoto(message: TelegramMessage, userId: string, chatId: num
     logger.warn("telegram.photo_failed", {
       userId,
       error: error instanceof Error ? error.message : String(error),
+    })
+    await svc.logActivity({
+      actorType: "telegram",
+      actorId: userId,
+      action: "telegram.image_upload_failed",
+      entityType: "product",
+      meta: { error: error instanceof Error ? error.message : String(error), result: "failed" },
     })
     await reply(chatId, `⚠️ ${text}`)
   }

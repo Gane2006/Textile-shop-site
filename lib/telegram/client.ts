@@ -120,3 +120,16 @@ export async function deleteWebhook() {
 export async function getMe() {
   return call<{ id: number; username?: string; first_name: string }>("getMe")
 }
+
+export interface TelegramWebhookInfo {
+  url: string
+  has_custom_certificate: boolean
+  pending_update_count: number
+  last_error_date?: number
+  last_error_message?: string
+  max_connections?: number
+}
+
+export async function getWebhookInfo() {
+  return call<TelegramWebhookInfo>("getWebhookInfo")
+}

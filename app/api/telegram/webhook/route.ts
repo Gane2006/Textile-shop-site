@@ -3,7 +3,8 @@ import { NextResponse } from "next/server"
 import { env } from "@/lib/env"
 import { logger } from "@/lib/logger"
 import { handleTelegramUpdate, runTelegramHousekeeping } from "@/lib/telegram/conversation"
-import { verifyWebhookSecret } from "@/lib/telegram/security"
+import { isTelegramRuntimeEnabled, verifyWebhookSecret } from "@/lib/telegram/security"
+import { db } from "@/lib/db"
 import type { TelegramUpdate } from "@/lib/telegram/types"
 
 // Telegram delivers updates here. Authentication is the secret token set on the
@@ -16,8 +17,8 @@ export async function GET() {
 }
 
 export async function POST(req: Request) {
-  // Emergency kill switch: acknowledge but do nothing when disabled.
-  if (!env.telegramEnabled) {
+  // Emergency kill switch or admin console pause: acknowledge but do nothing when disabled.
+  if (!(await isTelegramRuntimeEnabled())) {
     return NextResponse.json({ ok: true, disabled: true })
   }
 
@@ -35,12 +36,27 @@ export async function POST(req: Request) {
 
   try {
     await handleTelegramUpdate(update)
+    await db.systemSetting
+      .upsert({
+        where: { key: "telegram_last_success_at" },
+        create: { key: "telegram_last_success_at", value: new Date().toISOString() },
+        update: { value: new Date().toISOString() },
+      })
+      .catch(() => {})
     if (Math.random() < 0.02) await runTelegramHousekeeping()
     return NextResponse.json({ ok: true })
   } catch (error) {
+    const errMsg = error instanceof Error ? error.message : String(error)
+    await db.systemSetting
+      .upsert({
+        where: { key: "telegram_last_error" },
+        create: { key: "telegram_last_error", value: errMsg.slice(0, 500) },
+        update: { value: errMsg.slice(0, 500) },
+      })
+      .catch(() => {})
     logger.error("telegram.webhook_failed", {
       updateId: update.update_id,
-      error: error instanceof Error ? error.message : String(error),
+      error: errMsg,
     })
     // Non-2xx makes Telegram retry. The dedupe claim is released on failure.
     return NextResponse.json({ ok: false }, { status: 500 })

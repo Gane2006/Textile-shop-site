@@ -14,9 +14,10 @@ export const dynamic = "force-dynamic"
 
 const STATUSES = ["active", "draft", "archived"] as const
 const STOCK_FILTERS = ["all", "low", "out", "in"] as const
+const SOURCE_FILTERS = ["all", "admin", "telegram"] as const
 const PAGE_SIZE = 25
 
-type Filters = { q: string; status: string; filter: string; page: number }
+type Filters = { q: string; status: string; filter: string; source: string; page: number }
 
 function query(filters: Filters, overrides: Partial<Filters> = {}): string {
   const merged = { ...filters, ...overrides }
@@ -24,6 +25,7 @@ function query(filters: Filters, overrides: Partial<Filters> = {}): string {
   if (merged.q) params.set("q", merged.q)
   if (merged.status !== "all") params.set("status", merged.status)
   if (merged.filter !== "all") params.set("filter", merged.filter)
+  if (merged.source !== "all") params.set("source", merged.source)
   if (merged.page > 1) params.set("page", String(merged.page))
   const encoded = params.toString()
   return encoded ? `?${encoded}` : ""
@@ -44,11 +46,13 @@ export default async function AdminProductsPage({
     q: value("q").trim().slice(0, 100),
     status: (STATUSES as readonly string[]).includes(value("status")) ? value("status") : "all",
     filter: (STOCK_FILTERS as readonly string[]).includes(value("filter")) ? value("filter") : "all",
+    source: (SOURCE_FILTERS as readonly string[]).includes(value("source")) ? value("source") : "all",
     page: Number.isFinite(pageNumber) && pageNumber > 0 ? pageNumber : 1,
   }
 
   const where: Prisma.ProductWhereInput = {}
   if (filters.status !== "all") where.status = filters.status
+  if (filters.source !== "all") where.createdVia = filters.source
   if (filters.q) {
     where.OR = [{ name: { contains: filters.q } }, { sku: { contains: filters.q } }, { slug: { contains: filters.q } }]
   }
@@ -82,6 +86,7 @@ export default async function AdminProductsPage({
         currency: true,
         stock: true,
         status: true,
+        createdVia: true,
         _count: { select: { notifyRequests: true } },
         variants: { select: { id: true, name: true, type: true, value: true, sku: true, stock: true } },
       },
@@ -112,6 +117,7 @@ export default async function AdminProductsPage({
     currency: product.currency,
     stock: product.stock,
     status: product.status,
+    createdVia: product.createdVia,
     demandCount: product._count.notifyRequests,
     variants: product.variants.map((variant) => ({
       id: variant.id,
@@ -171,6 +177,14 @@ export default async function AdminProductsPage({
             {STATUSES.map((status) => (
               <option key={status} value={status} className="capitalize">{status}</option>
             ))}
+          </select>
+        </label>
+        <label className="w-44">
+          <span className="mb-1.5 block text-xs text-muted-foreground">Created via</span>
+          <select name="source" defaultValue={filters.source} className="h-9 w-full rounded-lg border border-border bg-background px-2 text-sm text-foreground">
+            <option value="all">All products</option>
+            <option value="admin">Created through admin</option>
+            <option value="telegram">Created through Telegram</option>
           </select>
         </label>
         <Button type="submit" size="sm">Apply</Button>

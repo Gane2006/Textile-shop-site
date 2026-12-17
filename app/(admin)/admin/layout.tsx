@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { forbidden, redirect } from "next/navigation"
 
 import { AuthError, requireRole } from "@/lib/auth"
+import { getAdminSettings } from "@/lib/settings"
 import { AdminShell } from "@/components/admin/admin-shell"
 import "./admin.css"
 
@@ -24,8 +25,16 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     throw error
   }
 
+  const settings = await getAdminSettings()
+
   return (
-    <AdminShell staffName={staff.name} staffRole={staff.role} environment={process.env.NODE_ENV ?? "development"}>
+    <AdminShell
+      staffName={staff.name}
+      staffRole={staff.role}
+      environment={process.env.NODE_ENV ?? "development"}
+      shopName={settings.shopName}
+      consoleName={settings.consoleName}
+    >
       {children}
     </AdminShell>
   )

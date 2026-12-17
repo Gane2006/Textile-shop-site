@@ -167,6 +167,7 @@ body:has([data-storefront]) {
   --app-font-mono: var(--font-outfit), ui-monospace, monospace;
 
   --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
   --font-heading: var(--font-playfair), Georgia, "Times New Roman", serif;
   --font-nav: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-outfit), ui-monospace, monospace;
@@ -214,7 +215,7 @@ body:has([data-storefront]) {
   --chart-3: #254b49;
   --chart-4: #a32638;
   --chart-5: #6b655c;
-  --radius: 0.125rem;
+  --radius: 0.375rem;
 
   background-color: var(--paper);
   color: var(--ink);
@@ -482,6 +483,20 @@ body:has([data-storefront]) {
   .group:hover > .product-tilt {
     --tilt-lift: -4px;
     will-change: transform;
+  }
+}
+
+/* Subtle elevation & hover transitions for storefront cards */
+.storefront-card {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .storefront-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
   }
 }
 

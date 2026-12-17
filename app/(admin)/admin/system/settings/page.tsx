@@ -1,8 +1,10 @@
-import { Info, LockKeyhole, Settings2 } from "lucide-react"
+import { Info, LockKeyhole, Settings2, SlidersHorizontal } from "lucide-react"
 
 import { env } from "@/lib/env"
 import { formatInr } from "@/lib/money"
+import { getAdminSettings } from "@/lib/settings"
 import { AdminPage } from "@/components/admin/admin-page"
+import { SettingsEditorForm } from "@/components/admin/settings-editor-form"
 import { StatusPill } from "@/components/admin/status-pill"
 
 export const dynamic = "force-dynamic"
@@ -29,8 +31,9 @@ function Row({ label, value, hint, mono = false }: { label: string; value: strin
   )
 }
 
-export default function AdminSettingsPage() {
-  const supportInbox = process.env.SUPPORT_INBOX ?? "support@ember.example"
+export default async function AdminSettingsPage() {
+  const settings = await getAdminSettings()
+  const supportInbox = settings.supportInbox
 
   const commerce = [
     {
@@ -84,7 +87,7 @@ export default function AdminSettingsPage() {
     <AdminPage
       eyebrow="System"
       title="Settings"
-      description="Read-only configuration snapshot resolved on the server for this request. Secrets are never rendered, only their configured state."
+      description="Manage shop branding, report timezone, inventory thresholds, and inspect masked server environment status."
       actions={
         <span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground">
           <LockKeyhole className="size-3.5" aria-hidden="true" />
@@ -92,6 +95,19 @@ export default function AdminSettingsPage() {
         </span>
       }
     >
+      <section className="mb-6 rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="font-heading text-sm font-semibold">Shop &amp; Operations Settings</h2>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              Changes are saved to the database and take effect immediately across the admin console and reports.
+            </p>
+          </div>
+          <SlidersHorizontal className="size-4 text-muted-foreground" aria-hidden="true" />
+        </div>
+        <SettingsEditorForm initial={settings} />
+      </section>
+
       <div className="grid gap-5 lg:grid-cols-2">
         <section className="rounded-xl bg-card p-4 ring-1 ring-foreground/10 sm:p-5">
           <div className="flex items-center justify-between">
@@ -123,7 +139,7 @@ export default function AdminSettingsPage() {
       <div className="mt-5 flex flex-wrap items-center gap-3 rounded-xl border border-border bg-muted/30 p-4 text-xs text-muted-foreground">
         <Info className="size-4 shrink-0" aria-hidden="true" />
         <p className="flex-1">
-          This panel is intentionally read-only. There is no settings-mutation API, so no save controls are shown. Update environment variables on the host and redeploy, then refresh this page to confirm the new values.
+          API keys and environment secrets above remain read-only for security. Update environment variables on the host and redeploy to rotate secrets.
         </p>
         <StatusPill status={env.isProd ? "active" : "pending"} label={env.isProd ? "production config" : "non-production config"} />
       </div>

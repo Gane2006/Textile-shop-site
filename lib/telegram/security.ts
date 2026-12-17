@@ -2,6 +2,7 @@ import "server-only"
 
 import { timingSafeEqual } from "node:crypto"
 
+import { db } from "@/lib/db"
 import { env } from "@/lib/env"
 
 export function getOwnerChatIds(): number[] {
@@ -35,4 +36,13 @@ export function verifyWebhookSecret(provided: string | null): boolean {
   if (!env.TELEGRAM_WEBHOOK_SECRET) return !env.isProd
   if (!provided) return false
   return safeEqual(provided, env.TELEGRAM_WEBHOOK_SECRET)
+}
+
+export async function isTelegramRuntimeEnabled(): Promise<boolean> {
+  if (!env.telegramEnabled) return false
+  const setting = await db.systemSetting
+    .findUnique({ where: { key: "telegram_bot_enabled" } })
+    .catch(() => null)
+  if (!setting) return true
+  return setting.value !== "false"
 }

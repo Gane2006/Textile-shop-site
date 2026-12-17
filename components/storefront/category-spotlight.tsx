@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import { ArrowRight } from "lucide-react"
 
 import type { Category } from "@/types"
 import { cn } from "@/lib/utils"
@@ -9,54 +10,44 @@ type SpotlightCategory = Pick<Category, "id" | "slug" | "name" | "image" | "desc
 
 function CategoryCard({
   category,
-  index,
-  feature = false,
 }: {
   category: SpotlightCategory
-  index: number
-  feature?: boolean
 }) {
-  const label = String(index + 1).padStart(2, "0")
-
   return (
     <Link
       href={`/categories/${category.slug}`}
       className={cn(
-        "group flex flex-col rounded-none border border-rule bg-card transition-[box-shadow,border-color] duration-300 hover:border-foreground/30 hover:shadow-[0_12px_28px_-14px_rgba(36,36,36,0.45)] motion-reduce:transition-none dark:hover:shadow-[0_12px_28px_-14px_rgba(0,0,0,0.7)]",
+        "storefront-card group relative flex flex-col overflow-hidden rounded-lg border border-rule bg-card",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        feature && "min-h-full",
       )}
     >
-      <div
-        className={cn(
-          "relative overflow-hidden bg-muted",
-          feature ? "aspect-[4/5] lg:aspect-auto lg:min-h-[420px] lg:flex-1" : "aspect-[16/9]",
-        )}
-      >
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-muted">
         <Image
           src={category.image}
           alt={category.name}
           fill
-          sizes={feature ? "(max-width: 1024px) 100vw, 50vw" : "(max-width: 1024px) 50vw, 25vw"}
-          className="object-cover transition-transform duration-700 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          loading="lazy"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+          className="object-cover transition-transform duration-500 ease-out group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
         />
-        <span className="absolute left-3 top-3 bg-chalk px-2.5 py-1 font-mono text-[11px] font-semibold tabular-nums text-ink">
-          {label}
-        </span>
-      </div>
-
-      <div className="flex items-end justify-between gap-3 border-t border-rule px-4 py-3">
-        <div className="min-w-0">
-          <h3 className="font-heading text-lg font-semibold tracking-tight text-foreground sm:text-xl">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent transition-opacity duration-300 group-hover:from-black/80"
+        />
+        <div className="absolute inset-x-0 bottom-0 p-4 text-white">
+          <h3 className="font-heading text-lg font-semibold tracking-tight sm:text-xl">
             {category.name}
           </h3>
           {category.description && (
-            <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground">{category.description}</p>
+            <p className="mt-0.5 line-clamp-1 text-xs text-white/80">
+              {category.description}
+            </p>
           )}
+          <span className="mt-2 inline-flex items-center gap-1 font-nav text-xs font-medium text-gold transition-transform duration-200 group-hover:translate-x-0.5">
+            Explore
+            <ArrowRight className="size-3" aria-hidden="true" />
+          </span>
         </div>
-        <span className="shrink-0 font-nav text-sm font-medium text-foreground underline decoration-rule decoration-2 underline-offset-4 transition-colors group-hover:decoration-foreground">
-          Shop
-        </span>
       </div>
     </Link>
   )
@@ -65,24 +56,18 @@ function CategoryCard({
 export function CategorySpotlight({ categories }: { categories: SpotlightCategory[] }) {
   if (categories.length === 0) return null
 
-  const [feature, ...rest] = categories
-
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
-      <div className={cn("lg:col-span-2", rest.length === 0 && "lg:col-span-3")}>
-        <Reveal className="h-full">
-          <CategoryCard category={feature} index={0} feature />
-        </Reveal>
-      </div>
-      {rest.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-          {rest.map((category, index) => (
-            <Reveal key={category.id} className="h-full" delay={(index + 1) * 70}>
-              <CategoryCard category={category} index={index + 1} />
-            </Reveal>
-          ))}
-        </div>
+    <div
+      className={cn(
+        "grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3",
+        categories.length >= 5 ? "lg:grid-cols-5" : "lg:grid-cols-4",
       )}
+    >
+      {categories.map((category, index) => (
+        <Reveal key={category.id} className="h-full" delay={index * 60}>
+          <CategoryCard category={category} />
+        </Reveal>
+      ))}
     </div>
   )
 }

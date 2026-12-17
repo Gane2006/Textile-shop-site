@@ -6,6 +6,7 @@ export function BrandLogo({
   tone = "default",
   size = "md",
   showText = true,
+  brandName = "Lakshimi Textiles",
   textClassName,
   className,
   priority = false,
@@ -13,6 +14,7 @@ export function BrandLogo({
   tone?: "default" | "sidebar"
   size?: "sm" | "md"
   showText?: boolean
+  brandName?: string
   textClassName?: string
   className?: string
   priority?: boolean
@@ -46,7 +48,7 @@ export function BrandLogo({
             textClassName,
           )}
         >
-          Lakshimi Textiles
+          {brandName}
         </span>
       )}
     </span>

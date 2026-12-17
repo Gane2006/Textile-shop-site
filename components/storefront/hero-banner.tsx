@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 
 import * as React from "react"
 import Image from "next/image"
@@ -10,9 +10,7 @@ import { cn } from "@/lib/utils"
 type Slide = {
   src: string
   alt: string
-  kicker: string
   title: string
-  description: string
   primary: { label: string; href: string }
   secondary: { label: string; href: string }
 }
@@ -21,20 +19,14 @@ const SLIDES: Slide[] = [
   {
     src: "/hero-slide-1.jpg",
     alt: "Sri Lakshmi Textiles collection banner showcasing featured fashion styles",
-    kicker: "New season · 2026",
     title: "Everyday essentials, measured.",
-    description:
-      "Fit-first fashion from Jayankondam — per-size fit scores, honest sizing and free exchanges.",
     primary: { label: "Shop new arrivals", href: "/products" },
     secondary: { label: "Explore women", href: "/categories/women" },
   },
   {
     src: "/hero-slide-2.jpg",
     alt: "Sri Lakshmi Textiles collection banner showcasing seasonal fashion arrivals",
-    kicker: "The festive edit",
     title: "Crafted for the moments that matter.",
-    description:
-      "Handpicked traditional and occasion wear, chosen for comfort and made to last.",
     primary: { label: "Shop the edit", href: "/categories/women" },
     secondary: { label: "View all products", href: "/products" },
   },
@@ -42,17 +34,11 @@ const SLIDES: Slide[] = [
 
 const AUTO_SLIDE_MS = 5000
 
-function lookup(index: number) {
-  return String(index + 1).padStart(2, "0")
-}
-
 export function HeroBanner() {
   const [activeIndex, setActiveIndex] = React.useState(0)
   const [hovered, setHovered] = React.useState(false)
   const [focusWithin, setFocusWithin] = React.useState(false)
   const [autoplay, setAutoplay] = React.useState(true)
-  // Starts false so the server and first client render agree; the effect below
-  // corrects it before the first auto-advance tick can fire.
   const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false)
   const paused = hovered || focusWithin
   const slide = SLIDES[activeIndex]
@@ -81,34 +67,18 @@ export function HeroBanner() {
 
   React.useEffect(() => {
     if (!autoplay || paused) return
-    // Read the live preference so the first tick can never be scheduled during
-    // the render that precedes the matchMedia effect.
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const timer = window.setInterval(goNext, AUTO_SLIDE_MS)
     return () => window.clearInterval(timer)
   }, [autoplay, paused, prefersReducedMotion, goNext])
 
-  const pauseForInteraction = () => setHovered(true)
-  const resume = () => setHovered(false)
-  const stopAutoplay = React.useCallback(() => {
-    setAutoplay(false)
-  }, [])
-
-  function toggleAutoplay() {
-    if (autoplay) {
-      setAutoplay(false)
-      return
-    }
-    setAutoplay(true)
-  }
-
   return (
     <section
-      className="relative isolate animate-fade-in overflow-hidden bg-pattern text-pattern-foreground"
+      className="group relative w-full overflow-hidden bg-paper"
       aria-roledescription="carousel"
       aria-label="Featured collections"
-      onMouseEnter={pauseForInteraction}
-      onMouseLeave={resume}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
       onFocusCapture={() => setFocusWithin(true)}
       onBlurCapture={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
@@ -116,165 +86,128 @@ export function HeroBanner() {
         }
       }}
     >
-      <div className="mx-auto w-full max-w-6xl px-4 pb-7 pt-6 sm:px-6 sm:pb-9 sm:pt-8 lg:px-8">
-        <div className="flex items-baseline justify-between gap-4 border-b border-pattern-foreground/20 pb-3">
-          <p
-            key={`kicker-${activeIndex}`}
-            className="animate-fade-in flex items-center gap-2 font-nav text-[11px] font-medium uppercase tracking-[0.26em] text-pattern-foreground/80"
+      {/* Full-width edge-to-edge slider */}
+      <div
+        className="flex transition-transform duration-700 ease-out motion-reduce:transition-none"
+        style={{ transform: `translateX(-${activeIndex * 100}%)` }}
+      >
+        {SLIDES.map((item, index) => (
+          <div
+            key={item.src}
+            className="relative min-w-full"
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`Slide ${index + 1} of ${SLIDES.length}`}
+            aria-hidden={index !== activeIndex}
+            data-active={index === activeIndex}
           >
-            <span aria-hidden="true" className="block h-px w-5 bg-gold" />
-            {slide.kicker}
-          </p>
-          <p className="font-nav text-[11px] tabular-nums tracking-[0.18em] text-pattern-foreground/60">
-            Look {lookup(activeIndex)} / {lookup(SLIDES.length - 1)}
-          </p>
-        </div>
-
-        <div
-          key={`copy-${activeIndex}`}
-          data-hero-copy
-          data-slide={activeIndex}
-          className="mt-5 grid items-end gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-8"
-        >
-          <div>
-            <h1 className="animate-fade-in-up font-heading text-[2rem] font-medium leading-[1.08] tracking-tight text-balance sm:text-4xl lg:text-5xl">
-              {slide.title}
-            </h1>
-            <p className="stagger-2 mt-2 max-w-xl animate-fade-in text-sm leading-relaxed text-pattern-foreground/70 sm:text-base">
-              {slide.description}
-            </p>
-          </div>
-
-          <div className="stagger-3 flex animate-fade-in flex-wrap items-center gap-2.5">
-            <Link
-              href={slide.primary.href}
-              className="group inline-flex h-11 items-center justify-center gap-2 rounded-none bg-chalk px-6 font-nav text-sm font-medium text-ink transition-colors duration-200 hover:bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pattern-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-pattern motion-reduce:transition-none sm:text-base"
-            >
-              {slide.primary.label}
-              <ArrowRight
-                className="size-4 transition-transform duration-200 group-hover:translate-x-0.5 motion-reduce:transition-none"
-                aria-hidden="true"
+            <Link href={item.primary.href} className="block w-full focus-visible:outline-none">
+              <Image
+                src={item.src}
+                alt={item.alt}
+                width={1238}
+                height={832}
+                priority={index === 0}
+                loading="eager"
+                fetchPriority={index === 0 ? "high" : "auto"}
+                quality={90}
+                sizes="100vw"
+                className="block h-auto max-h-[82vh] w-full object-cover object-center"
               />
             </Link>
-            <Link
-              href={slide.secondary.href}
-              className="inline-flex h-11 items-center justify-center gap-1.5 rounded-none border border-pattern-foreground/35 px-5 font-nav text-sm font-medium text-pattern-foreground transition-colors duration-200 hover:border-pattern-foreground hover:bg-pattern-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pattern-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-pattern motion-reduce:transition-none"
-            >
-              {slide.secondary.label}
-            </Link>
           </div>
-        </div>
+        ))}
+      </div>
 
-        <div className="mt-5 overflow-hidden border border-pattern-foreground/20 bg-chalk sm:mt-6">
-          <div
-            className="flex transition-transform duration-700 ease-out motion-reduce:transition-none"
-            style={{ transform: `translateX(-${activeIndex * 100}%)` }}
-          >
-            {SLIDES.map((item, index) => (
-              <div
-                key={item.src}
-                className="relative min-w-full"
-                role="group"
-                aria-roledescription="slide"
-                aria-label={`Slide ${index + 1} of ${SLIDES.length}`}
-                aria-hidden={index !== activeIndex}
-                data-active={index === activeIndex}
-              >
-                <div className="relative aspect-[1238/832] max-h-[70vh] w-full overflow-hidden">
-                  <Image
-                    src={item.src}
-                    alt={item.alt}
-                    fill
-                    priority={index === 0}
-                    loading="eager"
-                    fetchPriority={index === 0 ? "high" : "auto"}
-                    quality={90}
-                    sizes="(max-width: 1024px) 100vw, 1152px"
+      {/* Subtle bottom gradient for controls readability */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-black/45 via-black/15 to-transparent"
+      />
+
+      {/* Minimal Left / Right navigation arrows */}
+      <button
+        type="button"
+        aria-label="Previous slide"
+        onClick={() => {
+          setAutoplay(false)
+          goPrev()
+        }}
+        className="absolute top-1/2 left-3 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-md border border-white/25 bg-black/35 text-white backdrop-blur-sm transition-all duration-200 hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:left-5 sm:size-11 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+      >
+        <ChevronLeft className="size-5" aria-hidden="true" />
+      </button>
+
+      <button
+        type="button"
+        aria-label="Next slide"
+        onClick={() => {
+          setAutoplay(false)
+          goNext()
+        }}
+        className="absolute top-1/2 right-3 z-10 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-md border border-white/25 bg-black/35 text-white backdrop-blur-sm transition-all duration-200 hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:right-5 sm:size-11 md:opacity-0 md:group-hover:opacity-100 md:focus-visible:opacity-100"
+      >
+        <ChevronRight className="size-5" aria-hidden="true" />
+      </button>
+
+      {/* Bottom bar: slide indicators + unobtrusive CTA */}
+      <div className="absolute inset-x-0 bottom-3 z-10 mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 sm:bottom-5 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 rounded-md bg-black/35 px-2.5 py-1.5 backdrop-blur-sm" role="group" aria-label="Choose a slide">
+            {SLIDES.map((item, index) => {
+              const isActive = index === activeIndex
+              return (
+                <button
+                  key={item.src}
+                  type="button"
+                  aria-label={`Go to slide ${index + 1}`}
+                  aria-current={isActive ? "true" : undefined}
+                  onClick={() => {
+                    setAutoplay(false)
+                    goTo(index)
+                  }}
+                  className="inline-flex h-5 items-center justify-center px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <span
                     className={cn(
-                      "object-cover object-center",
-                      index === activeIndex && "animate-hero-zoom motion-reduce:animate-none",
+                      "block h-1.5 rounded-full transition-all duration-300 motion-reduce:transition-none",
+                      isActive ? "w-6 bg-gold" : "w-2 bg-white/55 hover:bg-white/80",
                     )}
                   />
-                </div>
-              </div>
-            ))}
+                </button>
+              )
+            })}
           </div>
+
+          {!prefersReducedMotion && (
+            <button
+              type="button"
+              onClick={() => setAutoplay((a) => !a)}
+              aria-label={autoplay ? "Pause slideshow" : "Play slideshow"}
+              className="inline-flex size-8 items-center justify-center rounded-md bg-black/35 text-white/90 backdrop-blur-sm transition-colors hover:bg-black/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            >
+              {autoplay ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
+            </button>
+          )}
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              aria-label="Previous slide"
-              onClick={() => {
-                stopAutoplay()
-                goPrev()
-              }}
-              className="inline-flex size-11 items-center justify-center border border-pattern-foreground/25 text-pattern-foreground/80 transition-colors hover:border-gold hover:text-pattern-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pattern-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-pattern"
-            >
-              <ChevronLeft className="size-5" aria-hidden="true" />
-            </button>
-
-            <div className="flex items-center" role="group" aria-label="Choose a slide">
-              {SLIDES.map((item, index) => {
-                const isActive = index === activeIndex
-                return (
-                  <button
-                    key={item.src}
-                    type="button"
-                    aria-label={`Go to slide ${index + 1}`}
-                    aria-current={isActive ? "true" : undefined}
-                    onClick={() => {
-                      stopAutoplay()
-                      goTo(index)
-                    }}
-                    className="inline-flex size-11 items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pattern-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-pattern"
-                  >
-                    <span
-                      className={cn(
-                        "block h-0.5 transition-all duration-300 motion-reduce:transition-none",
-                        isActive ? "w-7 bg-gold" : "w-4 bg-pattern-foreground/40",
-                      )}
-                    />
-                  </button>
-                )
-              })}
-            </div>
-
-            <button
-              type="button"
-              aria-label="Next slide"
-              onClick={() => {
-                stopAutoplay()
-                goNext()
-              }}
-              className="inline-flex size-11 items-center justify-center border border-pattern-foreground/25 text-pattern-foreground/80 transition-colors hover:border-gold hover:text-pattern-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pattern-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-pattern"
-            >
-              <ChevronRight className="size-5" aria-hidden="true" />
-            </button>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <p className="hidden text-xs text-pattern-foreground/70 sm:block">
-              {prefersReducedMotion
-                ? "Autoplay off (reduced motion)"
-                : autoplay
-                  ? paused
-                    ? "Paused while interacting"
-                    : "Auto-advances every 5 seconds"
-                  : "Autoplay paused"}
-            </p>
-            {!prefersReducedMotion && (
-              <button
-                type="button"
-                onClick={toggleAutoplay}
-                aria-label={autoplay ? "Pause slideshow" : "Play slideshow"}
-                className="inline-flex size-11 items-center justify-center border border-pattern-foreground/25 text-pattern-foreground/80 transition-colors hover:border-gold hover:text-pattern-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-pattern-foreground focus-visible:ring-offset-2 focus-visible:ring-offset-pattern"
-              >
-                {autoplay ? <Pause className="size-4" aria-hidden="true" /> : <Play className="size-4" aria-hidden="true" />}
-              </button>
-            )}
-          </div>
+        <div className="flex items-center gap-2">
+          <Link
+            href={slide.primary.href}
+            className="group/cta inline-flex h-9 items-center gap-1.5 rounded-md bg-primary px-4 font-nav text-xs font-medium text-primary-foreground shadow-sm transition-all duration-200 hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:h-10 sm:px-5 sm:text-sm"
+          >
+            {slide.primary.label}
+            <ArrowRight
+              className="size-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5 motion-reduce:transition-none"
+              aria-hidden="true"
+            />
+          </Link>
+          <Link
+            href={slide.secondary.href}
+            className="hidden h-10 items-center rounded-md border border-white/35 bg-black/35 px-4 font-nav text-sm font-medium text-white backdrop-blur-sm transition-colors duration-200 hover:bg-black/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:inline-flex"
+          >
+            {slide.secondary.label}
+          </Link>
         </div>
       </div>
 

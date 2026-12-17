@@ -42,6 +42,7 @@ model Product {
   status           String              @default("active") // active | draft | archived
   priceCents       Int
   salePriceCents   Int?
+  costPriceCents   Int? // optional unit purchase cost in minor units; null = not configured
   currency         String              @default("USD")
   sku              String              @unique
   stock            Int                 @default(0)
@@ -68,6 +69,7 @@ model Product {
   reservations     StockReservation[]
   garmentFitProfiles GarmentFitProfile[]
   notifyRequests   NotifyRequest[]
+  stockMovements   StockMovement[]
 
   @@index([status])
   @@index([categoryId])
@@ -588,5 +590,26 @@ model ActivityLog {
   createdAt  DateTime @default(now())
 
   @@index([entityType, entityId])
+  @@index([createdAt])
+}
+
+model SystemSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model StockMovement {
+  id           String   @id @default(cuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId    String?
+  delta        Int
+  balanceAfter Int
+  reason       String // seed | checkout | return | admin_edit | telegram_create | telegram_edit
+  referenceId  String?
+  createdAt    DateTime @default(now())
+
+  @@index([productId, createdAt])
   @@index([createdAt])
 }

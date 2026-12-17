@@ -20,11 +20,15 @@ export function AdminShell({
   staffName,
   staffRole,
   environment,
+  shopName = "Sri Lakshmi Textiles",
+  consoleName = "Operations Console",
   children,
 }: {
   staffName: string
   staffRole: Role
   environment: string
+  shopName?: string
+  consoleName?: string
   children: React.ReactNode
 }) {
   const pathname = usePathname()
@@ -95,12 +99,15 @@ export function AdminShell({
         className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col border-r border-white/10 py-4 md:flex lg:w-64"
       >
         <div className="mb-6 px-3 lg:px-4">
-          <BrandLogo tone="sidebar" textClassName="hidden lg:block" priority />
+          <BrandLogo tone="sidebar" brandName={shopName} textClassName="hidden lg:block" priority />
           <p className="mt-1 hidden pl-11 text-[10px] tracking-wide text-[var(--admin-sidebar-muted)] lg:block">
-            Operations Console
+            {consoleName}
           </p>
         </div>
-        <div className="min-h-0 flex-1 overflow-y-auto px-2 lg:px-3">{navList(true)}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto px-2 lg:px-3">
+          <div className="lg:hidden">{navList(true)}</div>
+          <div className="hidden lg:block">{navList(false)}</div>
+        </div>
         <div className="hidden px-3 pt-3 text-[10px] text-[var(--admin-sidebar-muted)] lg:block">
           Staff console · v2.0
         </div>
@@ -121,16 +128,16 @@ export function AdminShell({
             <SheetContent side="left" className="border-0 bg-[var(--admin-sidebar)] p-0 text-[var(--admin-sidebar-fg)]">
               <SheetHeader className="border-b border-white/10 px-4 py-4">
                 <SheetTitle className="text-[var(--admin-sidebar-fg)]">
-                  <BrandLogo tone="sidebar" size="sm" />
+                  <BrandLogo tone="sidebar" size="sm" brandName={shopName} />
                 </SheetTitle>
-                <p className="text-xs text-[var(--admin-sidebar-muted)]">Operations navigation</p>
+                <p className="text-xs text-[var(--admin-sidebar-muted)]">{consoleName}</p>
               </SheetHeader>
               <div className="min-h-0 flex-1 overflow-y-auto px-3 py-4">{navList(false)}</div>
             </SheetContent>
           </Sheet>
 
           <div className="hidden min-w-0 sm:block">
-            <p className="text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">Lakshimi Textiles Ops</p>
+            <p className="text-[10px] font-semibold tracking-[0.12em] text-muted-foreground uppercase">{shopName}</p>
             <p className="truncate font-heading text-sm font-semibold">{navLabelForPath(pathname)}</p>
           </div>
 

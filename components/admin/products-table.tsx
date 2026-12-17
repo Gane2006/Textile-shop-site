@@ -37,6 +37,7 @@ export type ProductRow = {
   currency: string
   stock: number
   status: string
+  createdVia?: string
   demandCount: number
   variants: Array<{
     id: string
@@ -108,7 +109,20 @@ export function ProductsTable({ rows, categories }: { rows: ProductRow[]; catego
         header: "SKU",
         sortable: true,
         sortValue: (row) => row.sku,
-        cell: (row) => <span data-admin-mono className="text-xs">{row.sku}</span>,
+        cell: (row) => (
+          <div className="space-y-1">
+            <span data-admin-mono className="block text-xs">{row.sku}</span>
+            <span
+              className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                row.createdVia === "telegram"
+                  ? "bg-sky-500/15 text-sky-700 dark:text-sky-300"
+                  : "bg-muted text-muted-foreground"
+              }`}
+            >
+              {row.createdVia === "telegram" ? "Telegram" : "Admin"}
+            </span>
+          </div>
+        ),
       },
       {
         key: "price",
